@@ -1,6 +1,6 @@
 import get from 'lodash-es/get.js'
 import padStart from 'lodash-es/padStart.js'
-import ot from 'dayjs'
+import ot from 'dayjs' //由wsemi之相依提供,本套件不另宣告; 用於毫秒時間戳取本機年月日時分秒(格式化), wsemi無對應函數
 import isestr from 'wsemi/src/isestr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import cstr from 'wsemi/src/cstr.mjs'
