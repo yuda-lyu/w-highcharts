@@ -1,10 +1,10 @@
 {
   "name": "w-highcharts",
-  "version": "1.0.85",
+  "version": "1.0.86",
   "description": "Highcharts圖表之預設設定、標記與圖上加註輔助函式庫",
   "main": "dist/w-highcharts.umd.js",
   "dependencies": {
-    "wsemi": "^1.9.111"
+    "wsemi": "^1.9.112"
   },
   "devDependencies": {
     "w-package-tools": "^1.1.40"
