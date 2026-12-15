@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="utf-8">
+    <title>addLineByChart.mjs - Documentation</title>
+    
+    
+    <script src="scripts/prettify/prettify.js"></script>
+    <script src="scripts/prettify/lang-css.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc.css">
+    <script src="scripts/nav.js" defer></script>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<input type="checkbox" id="nav-trigger" class="nav-trigger" />
+<label for="nav-trigger" class="navicon-button x">
+  <div class="navicon"></div>
+</label>
+
+<label for="nav-trigger" class="overlay"></label>
+
+<nav >
+    
+    
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addCircleByChart">addCircleByChart</a></li><li><a href="global.html#addIndicatorTextByChart">addIndicatorTextByChart</a></li><li><a href="global.html#addLineByChart">addLineByChart</a></li><li><a href="global.html#addPolygonByChart">addPolygonByChart</a></li><li><a href="global.html#addPolylineByChart">addPolylineByChart</a></li><li><a href="global.html#addRectByChart">addRectByChart</a></li><li><a href="global.html#addRectCenterTextByChart">addRectCenterTextByChart</a></li><li><a href="global.html#addRectTextByChart">addRectTextByChart</a></li><li><a href="global.html#addTextByChart">addTextByChart</a></li><li><a href="global.html#chkFinite">chkFinite</a></li><li><a href="global.html#genSerie">genSerie</a></li><li><a href="global.html#getAxisLimitByChart">getAxisLimitByChart</a></li><li><a href="global.html#getColor">getColor</a></li><li><a href="global.html#getConvertLocByChart">getConvertLocByChart</a></li><li><a href="global.html#getDefDataGrouping">getDefDataGrouping</a></li><li><a href="global.html#getDefDateFmt">getDefDateFmt</a></li><li><a href="global.html#getDefMarker">getDefMarker</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getDefUnits">getDefUnits</a></li><li><a href="global.html#getPicCenter">getPicCenter</a></li><li><a href="global.html#getPointXY">getPointXY</a></li><li><a href="global.html#getSeriesLimit">getSeriesLimit</a></li><li><a href="global.html#getSizeWH">getSizeWH</a></li><li><a href="global.html#iniMarkers">iniMarkers</a></li><li><a href="global.html#readAxisLimit">readAxisLimit</a></li><li><a href="global.html#readNonNeg">readNonNeg</a></li><li><a href="global.html#readPoint">readPoint</a></li><li><a href="global.html#readPoints">readPoints</a></li><li><a href="global.html#readSize">readSize</a></li><li><a href="global.html#renderNoDataByChart">renderNoDataByChart</a></li><li><a href="global.html#renderTimeTick">renderTimeTick</a></li><li><a href="global.html#setFontfamily">setFontfamily</a></li></ul>
+    
+</nav>
+
+<div id="main">
+    
+    <h1 class="page-title">addLineByChart.mjs</h1>
+    
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import getOptReader from 'wsemi/src/getOptReader.mjs'
+import isestr from 'wsemi/src/isestr.mjs'
+import { readPoint } from './_readPair.mjs'
+import { chkRenderer } from './_plotArea.mjs'
+import getStrokeFromLineStyle from './getStrokeFromLineStyle.mjs'
+
+
+/**
+ * 於圖上加入線段
+ *
+ * 座標為一般參數，無效即拋錯(固定詞彙，不含輸入值)，且拋錯時不畫出任何元素
+ *
+ * @param {Object} chart 輸入Highcharts圖物件
+ * @param {Object|Array} p1 輸入起點座標，為{ x, y }物件或[x, y]陣列，單位為像素
+ * @param {Object|Array} p2 輸入終點座標，為{ x, y }物件或[x, y]陣列，單位為像素
+ * @param {Object} [opt={}] 輸入設定物件，只讀其自有屬性，非一般物件時全用預設
+ * @param {Number} [opt.lineWidth=2] 輸入線寬數字，須為不小於0之數字，超出範圍用預設，預設2
+ * @param {String} [opt.lineColor='#000'] 輸入線色字串，須為非空字串，預設'#000'
+ * @param {String} [opt.lineStyle='Solid'] 輸入線型字串，須為非空字串，預設'Solid'
+ * @param {Number} [opt.zIndex=undefined] 輸入層級數字，須為數字，預設undefined
+ */
+function addLineByChart(chart, p1, p2, opt = {}) {
+
+    //chart, 一般參數先於選項讀取檢測(無效即拋錯, 不留副作用, 如不觸發選項之警告回呼)
+    let ren = chkRenderer(chart)
+
+    //cx1,cy1,cx2,cy2
+    let [cx1, cy1] = readPoint(p1, 'p1')
+    let [cx2, cy2] = readPoint(p2, 'p2')
+
+    //rd
+    let rd = getOptReader('w-highcharts addLineByChart', opt)
+
+    //lineWidth
+    let lineWidth = rd.num('lineWidth', 2, { min: 0 }, 'a non-negative number')
+
+    //lineColor
+    let lineColor = rd('lineColor', '#000', isestr, 'a non-empty string', '\'#000\'')
+
+    //lineStyle
+    let lineStyle = rd('lineStyle', 'Solid', isestr, 'a non-empty string', '\'Solid\'')
+
+    //zIndex
+    let zIndex = rd.num('zIndex', undefined, {}, 'a number')
+
+    //attr
+    let attr = {
+        'name': 'hcextra',
+        'stroke-width': lineWidth,
+        'stroke': lineColor,
+        ...getStrokeFromLineStyle(lineStyle),
+        zIndex, //attr不能用z-index
+    }
+
+    //line
+    ren.path(['M', cx1, cy1, 'L', cx2, cy2])
+        .attr(attr)
+        .add()
+
+}
+
+
+export default addLineByChart
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+    
+    
+</div>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 15 2026 12:35:17 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+</footer>
+
+<script>prettyPrint();</script>
+<script src="scripts/polyfill.js"></script>
+<script src="scripts/linenumber.js"></script>
+
+
+
+</body>
+</html>
