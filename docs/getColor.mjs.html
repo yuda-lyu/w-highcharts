@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="utf-8">
+    <title>getColor.mjs - Documentation</title>
+    
+    
+    <script src="scripts/prettify/prettify.js"></script>
+    <script src="scripts/prettify/lang-css.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc.css">
+    <script src="scripts/nav.js" defer></script>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<input type="checkbox" id="nav-trigger" class="nav-trigger" />
+<label for="nav-trigger" class="navicon-button x">
+  <div class="navicon"></div>
+</label>
+
+<label for="nav-trigger" class="overlay"></label>
+
+<nav >
+    
+    
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addCircleByChart">addCircleByChart</a></li><li><a href="global.html#addIndicatorTextByChart">addIndicatorTextByChart</a></li><li><a href="global.html#addLineByChart">addLineByChart</a></li><li><a href="global.html#addPolygonByChart">addPolygonByChart</a></li><li><a href="global.html#addPolylineByChart">addPolylineByChart</a></li><li><a href="global.html#addRectByChart">addRectByChart</a></li><li><a href="global.html#addRectCenterTextByChart">addRectCenterTextByChart</a></li><li><a href="global.html#addRectTextByChart">addRectTextByChart</a></li><li><a href="global.html#addTextByChart">addTextByChart</a></li><li><a href="global.html#chkFinite">chkFinite</a></li><li><a href="global.html#genSerie">genSerie</a></li><li><a href="global.html#getAxisLimitByChart">getAxisLimitByChart</a></li><li><a href="global.html#getColor">getColor</a></li><li><a href="global.html#getConvertLocByChart">getConvertLocByChart</a></li><li><a href="global.html#getDefDataGrouping">getDefDataGrouping</a></li><li><a href="global.html#getDefDateFmt">getDefDateFmt</a></li><li><a href="global.html#getDefMarker">getDefMarker</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getDefUnits">getDefUnits</a></li><li><a href="global.html#getPicCenter">getPicCenter</a></li><li><a href="global.html#getPointXY">getPointXY</a></li><li><a href="global.html#getSeriesLimit">getSeriesLimit</a></li><li><a href="global.html#getSizeWH">getSizeWH</a></li><li><a href="global.html#iniMarkers">iniMarkers</a></li><li><a href="global.html#readAxisLimit">readAxisLimit</a></li><li><a href="global.html#readNonNeg">readNonNeg</a></li><li><a href="global.html#readPoint">readPoint</a></li><li><a href="global.html#readPoints">readPoints</a></li><li><a href="global.html#readSize">readSize</a></li><li><a href="global.html#renderNoDataByChart">renderNoDataByChart</a></li><li><a href="global.html#renderTimeTick">renderTimeTick</a></li><li><a href="global.html#setFontfamily">setFontfamily</a></li></ul>
+    
+</nav>
+
+<div id="main">
+    
+    <h1 class="page-title">getColor.mjs</h1>
+    
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import getOptReader from 'wsemi/src/getOptReader.mjs'
+import oc from 'wsemi/src/color.mjs'
+import iseint from 'wsemi/src/iseint.mjs'
+import isenum from 'wsemi/src/isenum.mjs'
+import { isArr, lenOf, at } from './_readPair.mjs'
+
+
+//toUnit, 0~1之有限數字(含數字字串)轉為數值, 否則回傳null
+function toUnit(v) {
+    return isenum(v, { min: 0, max: 1 }) === true ? Number(v) : null
+}
+
+
+/**
+ * 取得第i個顏色字串
+ *
+ * 色表依listL(最外層)、listS、色相(最內層)之次序展開，第i個顏色為色表之第(i除以表長之餘數)個，直接算出，不建整張色表
+ *
+ * @param {Number|String} i 輸入顏色序號，須為非負整數(字串型數字可)，超過色表長度者循環，無效即拋錯(固定詞彙，不含輸入值)
+ * @param {Object} [opt={}] 輸入設定物件，只讀其自有屬性，非一般物件時全用預設
+ * @param {Array} [opt.listL=[0.35, 0.7]] 輸入亮度陣列，須為非空陣列且各元素為0至1之有限數字(字串型數字可)，否則整個用預設，預設[0.35, 0.7]
+ * @param {Array} [opt.listS=[0.9, 0.5, 0.2]] 輸入飽和度陣列，須為非空陣列且各元素為0至1之有限數字(字串型數字可)，否則整個用預設，預設[0.9, 0.5, 0.2]
+ * @param {Number} [opt.opacity=1] 輸入透明度數字，須為0至1之數字，超出範圍用預設(不夾)，預設1
+ * @param {Number} [opt.hueSliceNum=5] 輸入色相切分數整數，須為1至360之整數，超出範圍用預設，預設5
+ * @returns {String} 回傳rgba顏色字串
+ */
+function getColor(i, opt = {}) {
+
+    //i
+    if (iseint(i, { min: 0 }) !== true) {
+        throw new Error('invalid i: must be a non-negative integer')
+    }
+    let k = Number(typeof i === 'string' ? i.trim() : i)
+    if (k === 0) {
+        k = 0 //-0
+    }
+
+    //rd
+    let rd = getOptReader('w-highcharts getColor', opt)
+
+    //snap, 檢測當下之副本(檢測後陣列被改寫、元素為存取器或經Proxy者, 其後只用副本)
+    let snap = {}
+    let chkList = (key) => {
+        return (v) => {
+            //長度只讀一次(防長度每次讀取回不同值之Proxy), 元素各讀一次
+            let len = isArr(v) ? lenOf(v) : -1
+            if (len &lt;= 0) {
+                return false
+            }
+            let a = []
+            for (let j = 0; j &lt; len; j++) {
+                let n = toUnit(at(v, j))
+                if (n === null) {
+                    return false
+                }
+                a.push(n)
+            }
+            snap[key] = a
+            return true
+        }
+    }
+
+    //listL
+    let listL = [0.35, 0.7]
+    if (rd('listL', null, chkList('listL'), 'a non-empty array of numbers from 0 to 1', '[0.35, 0.7]') !== null) {
+        listL = snap.listL
+    }
+
+    //listS
+    let listS = [0.9, 0.5, 0.2]
+    if (rd('listS', null, chkList('listS'), 'a non-empty array of numbers from 0 to 1', '[0.9, 0.5, 0.2]') !== null) {
+        listS = snap.listS
+    }
+
+    //opacity
+    let opacity = rd.num('opacity', 1, { min: 0, max: 1 }, 'a number from 0 to 1')
+
+    //hueSliceNum
+    let hueSliceNum = rd.int('hueSliceNum', 5, { min: 1, max: 360 }, 'an integer from 1 to 360')
+
+    //n, 色表長度(listL x listS x 色相), j為第i個顏色於色表之位置
+    let n = listL.length * listS.length * hueSliceNum
+    let j = k % n
+
+    //色表依listL、listS、色相之次序展開(色相為最內層)
+    let ih = j % hueSliceNum
+    let is = Math.floor(j / hueSliceNum) % listS.length
+    let il = Math.floor(j / (hueSliceNum * listS.length))
+
+    return oc.toRgbaString({
+        h: (360 * ih / hueSliceNum),
+        s: listS[is],
+        l: listL[il],
+        a: opacity,
+    })
+}
+
+
+export default getColor
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+    
+    
+</div>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 15 2026 12:35:17 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+</footer>
+
+<script>prettyPrint();</script>
+<script src="scripts/polyfill.js"></script>
+<script src="scripts/linenumber.js"></script>
+
+
+
+</body>
+</html>

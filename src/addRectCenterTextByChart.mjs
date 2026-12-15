@@ -1,28 +1,43 @@
-import getPointXY from './getPointXY.mjs'
-import getSizeWH from './getSizeWH.mjs'
+import { readPoint, readSize, chkFinite } from './_readPair.mjs'
+import { chkRenderer } from './_plotArea.mjs'
 import addRectByChart from './addRectByChart.mjs'
 import addTextByChart from './addTextByChart.mjs'
 
 
+/**
+ * 於圖上以中心點定位加入矩形並於其中心加入文字
+ *
+ * 座標與尺寸為一般參數，無效(含組合後超出有限範圍)即拋錯(固定詞彙，不含輸入值)，且拋錯時不畫出任何元素
+ *
+ * @param {Object} chart 輸入Highcharts圖物件
+ * @param {Object|Array} p 輸入矩形中心座標，為{ x, y }物件或[x, y]陣列，單位為像素
+ * @param {Object|Array} rectSize 輸入矩形尺寸，為{ w, h }物件或[w, h]陣列，各分量須不小於0，單位為像素
+ * @param {String} text 輸入文字(可含HTML標籤)
+ * @param {Object} [opt={}] 輸入設定物件，同addRectByChart與addTextByChart
+ */
 function addRectCenterTextByChart(chart, p, rectSize, text, opt = {}) {
 
+    //chart, renderer只讀一次(以僅含該renderer之物件交給子函數, 不使其重讀chart.renderer)
+    let c = { renderer: chkRenderer(chart) }
+
     //x, y
-    let [x, y] = getPointXY(p)
+    let [x, y] = readPoint(p, 'p')
 
     //w, h
-    let [w, h] = getSizeWH(rectSize)
+    let [w, h] = readSize(rectSize, 'rectSize')
 
     //_lt
     let _lt = { x: x - w / 2, y: y - h / 2 }
+    chkFinite('p and rectSize', [_lt.x, _lt.y])
 
-    //p
-    let _p = p
+    //_p
+    let _p = { x, y }
 
     //addRectByChart
-    addRectByChart(chart, _lt, rectSize, opt)
+    addRectByChart(c, _lt, { w, h }, opt)
 
     //addTextByChart
-    addTextByChart(chart, _p, text, opt)
+    addTextByChart(c, _p, text, opt)
 
 }
 

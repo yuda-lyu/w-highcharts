@@ -1,6 +1,17 @@
 import getLineSetting from './getLineSetting.mjs'
 
 
+/**
+ * 依顯示模式產生Highcharts數列設定物件
+ *
+ * displayDataMode無效即拋錯(固定詞彙，列出有效值，不含輸入值)
+ *
+ * @param {String} displayDataMode 輸入顯示模式字串，可選'line'(藍色折線)、'line(grey)'(灰色折線)、'marker'(散點)、'markers'(依序號i取不同顏色與標記之散點)、'dot point'(小圓點)、'small point'(更小圓點)、'marker point'(空心標記點)
+ * @param {String} name 輸入數列名稱
+ * @param {Array} data 輸入數列資料
+ * @param {Number} [i] 輸入序號，僅'markers'模式使用，須為非負整數(同getColor)
+ * @returns {Object} 回傳Highcharts數列設定物件
+ */
 function genSerie(displayDataMode, name, data, i) {
 
     //s
@@ -113,8 +124,7 @@ function genSerie(displayDataMode, name, data, i) {
         }
     }
     else {
-        console.log('displayDataMode', displayDataMode)
-        throw new Error(`invalid displayDataMode[${displayDataMode}]`)
+        throw new Error('invalid displayDataMode: must be one of line, line(grey), marker, markers, dot point, small point, marker point')
     }
 
     return s

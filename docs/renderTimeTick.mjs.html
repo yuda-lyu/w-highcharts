@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#getDefDataGrouping">getDefDataGrouping</a></li><li><a href="global.html#getDefDateFmt">getDefDateFmt</a></li><li><a href="global.html#getDefMarker">getDefMarker</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getDefUnits">getDefUnits</a></li><li><a href="global.html#iniMarkers">iniMarkers</a></li><li><a href="global.html#renderTimeTick">renderTimeTick</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addCircleByChart">addCircleByChart</a></li><li><a href="global.html#addIndicatorTextByChart">addIndicatorTextByChart</a></li><li><a href="global.html#addLineByChart">addLineByChart</a></li><li><a href="global.html#addPolygonByChart">addPolygonByChart</a></li><li><a href="global.html#addPolylineByChart">addPolylineByChart</a></li><li><a href="global.html#addRectByChart">addRectByChart</a></li><li><a href="global.html#addRectCenterTextByChart">addRectCenterTextByChart</a></li><li><a href="global.html#addRectTextByChart">addRectTextByChart</a></li><li><a href="global.html#addTextByChart">addTextByChart</a></li><li><a href="global.html#chkFinite">chkFinite</a></li><li><a href="global.html#genSerie">genSerie</a></li><li><a href="global.html#getAxisLimitByChart">getAxisLimitByChart</a></li><li><a href="global.html#getColor">getColor</a></li><li><a href="global.html#getConvertLocByChart">getConvertLocByChart</a></li><li><a href="global.html#getDefDataGrouping">getDefDataGrouping</a></li><li><a href="global.html#getDefDateFmt">getDefDateFmt</a></li><li><a href="global.html#getDefMarker">getDefMarker</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getDefUnits">getDefUnits</a></li><li><a href="global.html#getPicCenter">getPicCenter</a></li><li><a href="global.html#getPointXY">getPointXY</a></li><li><a href="global.html#getSeriesLimit">getSeriesLimit</a></li><li><a href="global.html#getSizeWH">getSizeWH</a></li><li><a href="global.html#iniMarkers">iniMarkers</a></li><li><a href="global.html#readAxisLimit">readAxisLimit</a></li><li><a href="global.html#readNonNeg">readNonNeg</a></li><li><a href="global.html#readPoint">readPoint</a></li><li><a href="global.html#readPoints">readPoints</a></li><li><a href="global.html#readSize">readSize</a></li><li><a href="global.html#renderNoDataByChart">renderNoDataByChart</a></li><li><a href="global.html#renderTimeTick">renderTimeTick</a></li><li><a href="global.html#setFontfamily">setFontfamily</a></li></ul>
     
 </nav>
 
@@ -45,23 +45,26 @@
     
     <section>
         <article>
-            <pre class="prettyprint source linenums"><code>import get from 'lodash-es/get.js'
-import padStart from 'lodash-es/padStart.js'
+            <pre class="prettyprint source linenums"><code>import padStart from 'lodash-es/padStart.js'
 import ot from 'dayjs' //由wsemi之相依提供,本套件不另宣告; 用於毫秒時間戳取本機年月日時分秒(格式化), wsemi無對應函數
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import cstr from 'wsemi/src/cstr.mjs'
+import { readProp } from './_plotArea.mjs'
 
 
-function renderTimeTickCore(v, c = '') {
+//MAX_MS, Date可表示之毫秒時間戳上限(正負皆同)
+let MAX_MS = 8.64e15
 
-    //ms
-    let ms = v.value
 
-    //c, 若未給使用預設
-    if (!isestr(c)) {
-        c = v.dateTimeLabelFormat
-    }
+//isValidMs, 是否為有效之毫秒時間戳(數字型別、有限、於Date可表示之範圍內)
+function isValidMs(ms) {
+    return typeof ms === 'number' &amp;&amp; Number.isFinite(ms) &amp;&amp; Math.abs(ms) &lt;= MAX_MS
+}
+
+
+function renderTimeTickCore(ms, c) {
 
     //t
     let t = ot(ms)
@@ -82,33 +85,52 @@ function renderTimeTickCore(v, c = '') {
 /**
  * 渲染Highcharts時間軸刻度標籤文字
  *
- * @param {Object} v 輸入Highcharts刻度標籤物件，需含value(毫秒時間戳)與dateTimeLabelFormat(預設模板字串)
- * @param {Object} [opt={}] 輸入設定物件，預設{}
- * @param {String} [opt.format=''] 輸入模板字串，可用標記為%Y %m %d %H %M %S %L，預設''，代表使用v.dateTimeLabelFormat
- * @param {Boolean} [opt.useRenderTimeFirstTickToDay=false] 輸入首個刻度是否改渲染為年與日期布林值，預設false
+ * v.value不是有效之毫秒時間戳(非數字型別、NaN、無限大、超出Date可表示之範圍)時回傳空字串(刻度標籤留白)，不以目前時間或0渲染
+ *
+ * @param {Object} v 輸入Highcharts刻度標籤物件，需含value(毫秒時間戳)與dateTimeLabelFormat(預設模板字串)，非物件即拋錯(固定詞彙，不含輸入值)
+ * @param {Object} [opt={}] 輸入設定物件，只讀其自有屬性，非一般物件時全用預設
+ * @param {String} [opt.format=''] 輸入模板字串，可用標記為%Y %m %d %H %M %S %L，須為非空字串，預設''，代表使用v.dateTimeLabelFormat；兩者皆非非空字串時(且不是改渲染首個刻度)拋錯(固定詞彙)
+ * @param {Boolean} [opt.useRenderTimeFirstTickToDay=false] 輸入首個刻度是否改渲染為年與日期布林值，須為布林，預設false
  * @returns {String} 回傳渲染後刻度標籤字串
  */
 function renderTimeTick(v, opt = {}) {
 
-    //format
-    let format = get(opt, 'format')
-    if (!isestr(format)) {
-        format = ''
+    //v
+    if (typeof v !== 'object' || v === null) {
+        throw new Error('invalid v: must be an object')
     }
+
+    //rd
+    let rd = getOptReader('w-highcharts renderTimeTick', opt)
+
+    //format
+    let format = rd('format', '', isestr, 'a non-empty string', '\'\'')
 
     //useRenderTimeFirstTickToDay
-    let useRenderTimeFirstTickToDay = get(opt, 'useRenderTimeFirstTickToDay')
-    if (!isbol(useRenderTimeFirstTickToDay)) {
-        useRenderTimeFirstTickToDay = false
+    let useRenderTimeFirstTickToDay = rd('useRenderTimeFirstTickToDay', false, isbol, 'a boolean', 'false')
+
+    //ms, 無效之時間戳回傳空字串(刻度標籤留白), 讀取拋錯(已撤銷之Proxy、getter拋錯)者視為無效
+    let ms = readProp(v, 'value')
+    if (!isValidMs(ms)) {
+        return ''
     }
 
-    //首個刻度改渲染為年與日期
-    if (useRenderTimeFirstTickToDay &amp;&amp; v.isFirst) {
+    //首個刻度改渲染為年與日期, 讀取拋錯者視為非首個
+    if (useRenderTimeFirstTickToDay &amp;&amp; readProp(v, 'isFirst')) {
         let fmtDay = '%Y&lt;br/>%m/%d'
-        return renderTimeTickCore(v, fmtDay)
+        return renderTimeTickCore(ms, fmtDay)
     }
 
-    return renderTimeTickCore(v, format)
+    //c, 若未給使用預設
+    let c = format
+    if (!isestr(c)) {
+        c = readProp(v, 'dateTimeLabelFormat')
+    }
+    if (!isestr(c)) {
+        throw new Error('invalid v.dateTimeLabelFormat: must be a non-empty string')
+    }
+
+    return renderTimeTickCore(ms, c)
 }
 
 
@@ -127,7 +149,7 @@ export default renderTimeTick
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sun Dec 13 2026 15:22:41 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 15 2026 12:35:17 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

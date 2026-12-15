@@ -24,15 +24,60 @@ Highcharts圖表之預設設定、標記與圖上加註輔助函式庫
 
 | 名稱 | 參數 | 說明 |
 | --- | --- | --- |
+| addCircleByChart | chart, p, size, [opt], [opt.edgeWidth], [opt.edgeColor], [opt.faceColor], [opt.zIndex] | 於圖上加入圓 |
+| addIndicatorTextByChart | chart, ps, rectShift, rectSize, text, [opt], [opt.lineWidth], [opt.lineColor], [opt.lineStyle], [opt.circleColor], [opt.connAlign], [opt.shiftLen], [opt.circleSize], [opt.zIndex] | 於圖上加入指向線、拉遠平移線、圓點與文字(指示註記) |
+| addLineByChart | chart, p1, p2, [opt], [opt.lineWidth], [opt.lineColor], [opt.lineStyle], [opt.zIndex] | 於圖上加入線段 |
+| addPolygonByChart | chart, ps, [opt], [opt.edgeWidth], [opt.edgeColor], [opt.faceColor], [opt.zIndex] | 於圖上加入多邊形 |
+| addPolylineByChart | chart, ps, [opt] | 於圖上加入折線(相鄰兩點各畫一線段) |
+| addRectByChart | chart, rectLeftTop, rectSize, [opt], [opt.edgeWidth], [opt.edgeColor], [opt.faceColor], [opt.radius], [opt.zIndex] | 於圖上加入矩形 |
+| addRectCenterTextByChart | chart, p, rectSize, text, [opt] | 於圖上以中心點定位加入矩形並於其中心加入文字 |
+| addRectTextByChart | chart, rectLeftTop, rectSize, text, [opt] | 於圖上加入矩形並於其中心加入文字 |
+| addTextByChart | chart, p, text, [opt], [opt.fontSize], [opt.textAlign], [opt.zIndex], [opt.style], [opt.attr] | 於圖上加入文字 |
+| genSerie | displayDataMode, name, data, [i] | 依顯示模式產生Highcharts數列設定物件 |
+| getAxisLimitByChart | chart, [opt], [opt.indXAxis], [opt.indYAxis] | 取得圖之x與y軸範圍 |
+| getColor | i, [opt], [opt.listL], [opt.listS], [opt.opacity], [opt.hueSliceNum] | 取得第i個顏色字串 |
+| getConvertLocByChart | chart, [opt], [opt.indXAxis], [opt.indYAxis], [opt.cvLim] | 取得座標換算函數(由資料座標換算為圖上像素座標)與軸範圍 |
 | getDefDataGrouping |  | 取得Highcharts時間群組設定物件 |
 | getDefDateFmt |  | 取得Highcharts時間單位格式物件 |
 | getDefMarker |  | 產生Highcharts標記物件 |
 | getDefOpt |  | 取得Highcharts繪圖設定物件 |
 | getDefUnits |  | 取得Highcharts時間單位陣列 |
+| getPicCenter | xLimMin, xLimMax, yLimMin, yLimMax, [invXY] | 取得圖之中心點(兩軸範圍之中點) |
+| getPointXY | p | 取得座標[x, y] |
+| getSeriesLimit | ltseries | 取得數列資料之x與y範圍 |
+| getSizeWH | size | 取得尺寸[w, h] |
 | iniMarkers | Highcharts | 初始化Highcharts擴充標記 |
+| renderNoDataByChart | chart, [opt] | 於圖上繪製無有效資料之提示框(置於繪圖區中心) |
 | renderTimeTick | v, [opt], [opt.format], [opt.useRenderTimeFirstTickToDay] | 渲染Highcharts時間軸刻度標籤文字 |
+| setFontfamily | fontFamily | 設定圖上文字(addTextByChart等)使用之字型，存於window.Highcharts |
+| readAxisLimit | chart, [opt] | 取得圖之x與y軸範圍及各軸之兩界是否皆已定(內部用，不匯出至套件進入點；供getConvertLocByChart於單側軸界未定時拒絕換算) |
 
 <!-- wpt:api:end -->
+
+## 輸入檢測與錯誤處理
+缺值或無效值不會被靜默畫在錯誤位置,依參數性質分兩類處理:
+- **一般參數**(座標 `p`、尺寸 `size`、圓半徑、折線與多邊形點列、線段端點、指示線 `ps`、`getPicCenter` 之四個範圍、`getColor` 之序號 `i`、`getSeriesLimit` 之數列陣列、`chart` 與 `v` 等):無效即拋錯,不以 0 或預設值代替.座標與尺寸之分量須為有限數字(數字字串可,如 `'0'`;`0` 與 `-0` 皆合法),尺寸須不小於 0;物件形式取自有鍵(座標 `x`、`y`,尺寸 `w`、`h`),無該鍵才取索引 0、1.
+- **設定值**(`opt` 內各鍵:線寬、顏色、字級、對齊、`indXAxis`、`hueSliceNum`、`format` 等):由 wsemi 之 `getOptReader` 讀取,只讀 `opt` 之自有屬性,無效值(型別不符、超出範圍)改用預設值,不拋錯;`opt` 非一般物件時全用預設.`opt.debug` 為 `true` 時才輸出警告(出口可由 `opt.funLog` 指定,未給用 `console.warn`),平時不輸出任何訊息.
+
+錯誤訊息為固定詞彙(`invalid <參數名>: must be <說明>`),只含程式常數之參數名與說明,**不回顯輸入值**.
+
+### 軸沒有範圍(如無資料之空圖)
+Highcharts 之空圖其軸 `min`、`max` 為未定.`getAxisLimitByChart` 對未定之界(`undefined`、`null`、`NaN`、無限大、非數字)回傳 0,故回傳之 `lims` 四界全為 0 即代表軸沒有範圍;此時 `getConvertLocByChart` 回傳之 `cvp` 於**換算時**拋錯(`the x axis has no range` 或 `the y axis has no range`),不回傳 `NaN` 或無限大.軸只有一側之界未定(另一側有值)時,`lims` 仍以 0 表示未定之界,但 `cvp` 同樣拋錯,不以 0 代替而換算(除非 `opt.cvLim` 回傳了有效之界);換算結果非有限數字(如範圍極小或繪圖區極大而溢位)時 `cvp` 亦拋錯(`the converted location is not finite`).
+`lims` 以 0 表示未定之界,**無法與「軸界確為 0」區分**,且兩界之差可能溢位,故只檢視 `lims` 不足以保證 `cvp` 不拋錯(`lims` 四界全為 0 僅是軸沒有範圍之一種情形).呼叫端要避免拋錯,以 `try/catch` 包住換算:
+```alias
+let { cvp } = wh.getConvertLocByChart(chart)
+let pos = null
+try {
+    pos = cvp([1, 3])
+}
+catch (err) {
+    //軸沒有範圍(如無資料之空圖)或換算結果無效, 不畫
+}
+if (pos !== null) {
+    wh.addTextByChart(chart, pos, '峰值')
+}
+```
+`renderNoDataByChart` 不經軸範圍換算,直接畫在繪圖區中心,空圖與 `inverted: true` 之圖皆置中.
 
 ## Installation
 
@@ -64,6 +109,24 @@ Add script for w-highcharts.
     wh.addTextByChart(chart, cvp([1, 3]), '峰值') //圖上加註文字
 </script>
 ```
+
+## Breaking changes
+與 1.0.87 及之前版本之行為差異:有效輸入之繪圖結果不變;以下為輸入無效或邊界時之改變:
+- `getPointXY`、`getSizeWH`、各 `add*ByChart` 之座標、尺寸、圓半徑、折線與多邊形點列、指示線 `ps`(1 或 2 點)無效時拋錯(原靜默以 0 代替,或以 `undefined`、`NaN` 座標繪出;另 `getPointXY` 原以 `||` 取值,x 為 0 時會誤取索引 0).數字字串現可接受(`'0'` 視為 0).
+- `addPolygonByChart` 之頂點可為 `{ x, y }` 物件(原產生 `undefined` 座標).
+- `addTextByChart` 之 `textAlign`:右對齊改為正確拼字 `'right'`.原版接受之是誤植之 `'rigth'`(`'right'` 反被當成無效值而改為置中),現 `'rigth'` 視為無效值(改為置中預設);不保留舊拼字之相容.`addIndicatorTextByChart` 之 `connAlign` 原本即接受 `'left'`、`'right'`,不在此變動內(其轉交文字之 `textAlign` 同上).
+- `renderNoDataByChart` 之 `opt.invXY` 與 `opt.cvLim` 不再影響位置(恆為繪圖區中心);繪圖區無效(尺寸未定、寬或高為負數、中心座標溢位)時拋錯且不畫任何元素.
+- `getConvertLocByChart`:`opt.cvLim` 須回傳含 `xLimMin`、`xLimMax`、`yLimMin`、`yLimMax` 四個有限數字之物件,否則拋錯;`invXY` 須為布林 `true` 才互換;`indXAxis`、`indYAxis` 超出 `0` 至軸數減 1 之範圍時改用 0(原為拋 `TypeError`);已移除 `console.log` 輸出.
+- `getPicCenter` 之四個範圍值無效時拋錯(原以 0 代替);兩個極大之有限數字相加溢位時(如 `1e308` 與 `1e308`)改先各自折半再相加,中點仍為有限數字(原為 `Infinity`).
+- 各 `add*ByChart` 於座標、尺寸、點列無效時先拋錯,再讀取 `opt`(原先讀 `opt`,`debug` 為 `true` 時警告回呼會先於拋錯被呼叫);點列之長度只讀一次,讀取長度或元素拋錯者歸入固定詞彙之參數錯誤;`addTextByChart` 之 `style`、`attr` 於繪製前即展開,其讀取拋錯時不留空群組.
+- 各 `add*ByChart` 之 `chart` 須有可用之 `chart.renderer`(物件),否則拋錯(`invalid chart: must have a valid renderer`),先於座標與 `opt` 之檢測,且 `chart.renderer` 於一次呼叫中(含組合函數之子呼叫)只讀一次;含本來不畫任何元素之 `addPolylineByChart(chart, [])` 與單點之折線.組合座標溢位(`addRectTextByChart`、`addRectCenterTextByChart`、`addIndicatorTextByChart` 之矩形、拉遠處與文字定位)亦於讀取 `opt` 之前拋錯.
+- 陣列之長度只讀一次(`getSeriesLimit` 之 `ltseries` 與 `data`、`getAxisLimitByChart` 與 `getConvertLocByChart` 之軸陣列、`cvp` 之點陣列,及 `cvp` 之索引 0 元素、各點與各座標),讀取長度或元素拋錯者(長度非「非負安全整數」者同):`ltseries`、軸陣列、`cvp` 之點陣列歸入固定詞彙之錯誤,`data` 與其元素則不參與(不拋原生錯誤);`renderTimeTick` 之 `v.value` 讀取拋錯視為無效值(回空字串),`v.isFirst` 讀取拋錯視為非首個.
+- `getColor`:`i` 須為非負整數(數字字串可),無效拋錯;`hueSliceNum` 為 1 至 360 之整數,`opacity` 為 0 至 1(超出用預設,不夾);`listL`、`listS` 須為非空且全為 0 至 1 之陣列,否則整個用預設;第 i 個顏色直接算出,不建整張色表,結果與原版相同.
+- `getSeriesLimit`:沒有有效值之數列不參與合併(原以 0 參與,把範圍拉向 0);某軸全部數列皆無有效值才回 0;有效值以 `isenum` 判定(有限數字或數字字串);`data` 元素為數字或數字字串者(原不計入)現以該值為 y、`pointStart + i * pointInterval` 為 x,物件或陣列元素未給 x 者 x 同樣推算,設有 `pointIntervalUnit` 者不推算 x;陣列(含型別陣列)元素依 Highcharts 之點寫法:`[y]` 單值者為 y(原誤為 x)、`[name, y]` 首值為非數字字串者為名稱(原視為無效之 x)、其餘為 `[x, y]`,x 皆以推算補上;`ltseries` 非陣列或其元素非物件時拋錯.
+- `renderTimeTick`:`v.value` 不是有效毫秒時間戳(非數字型別、`NaN`、無限大、超出 `Date` 範圍)時回傳空字串(原為空年份加 `00` 補位,或未給時以目前時間渲染).
+- `genSerie`:`displayDataMode` 無效時之錯誤訊息改為固定詞彙(`invalid displayDataMode: must be one of ...`),不回顯輸入值,且不再先 `console.log`.
+- `setFontfamily`:`fontFamily` 須為非空字串.
+- `getMarkers` 之 `scale`(Highcharts 11 已無此項)維持原狀,不在本次範圍.
 
 ## Documentation
 To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-highcharts/w-highcharts.html).

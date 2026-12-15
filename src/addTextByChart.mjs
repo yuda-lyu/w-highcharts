@@ -1,60 +1,74 @@
-import get from 'lodash-es/get.js'
-import isNumber from 'lodash-es/isNumber.js'
-import isnum from 'wsemi/src/isnum.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
-import cdbl from 'wsemi/src/cdbl.mjs'
-import getPointXY from './getPointXY.mjs'
+import { readPoint } from './_readPair.mjs'
+import { chkRenderer } from './_plotArea.mjs'
 import getFontfamily from './getFontfamily.mjs'
 
 
+/**
+ * 於圖上加入文字
+ *
+ * 座標為一般參數，無效即拋錯(固定詞彙，不含輸入值)，且拋錯時不畫出任何元素
+ *
+ * @param {Object} chart 輸入Highcharts圖物件
+ * @param {Object|Array} p 輸入文字定位座標，為{ x, y }物件或[x, y]陣列，單位為像素
+ * @param {String} text 輸入文字(可含HTML標籤)
+ * @param {Object} [opt={}] 輸入設定物件，只讀其自有屬性，非一般物件時全用預設
+ * @param {Number} [opt.fontSize=11] 輸入字體大小(pt)數字，須為不小於6之數字，超出範圍用預設(不夾至6)，預設11
+ * @param {String} [opt.textAlign='center'] 輸入文字對齊字串，可選'left'、'center'、'right'，其餘用預設，預設'center'(文字中點在點p上)
+ * @param {Number} [opt.zIndex=undefined] 輸入層級數字，須為數字，預設undefined
+ * @param {Object} [opt.style={}] 輸入合併至文字css之物件，須為非空物件，預設{}
+ * @param {Object} [opt.attr={}] 輸入合併至文字attr之物件，須為非空物件，預設{}
+ */
 function addTextByChart(chart, p, text, opt = {}) {
 
-    //fontSize
-    let fontSize = get(opt, 'fontSize')
-    if (!isnum(fontSize)) {
-        fontSize = 11
-    }
-    fontSize = cdbl(fontSize)
-    fontSize = Math.max(fontSize, 6) //最小6pt
+    //chart與其renderer(只讀一次), 一般參數先於選項讀取檢測(無效即拋錯, 不留副作用, 如不觸發選項之警告回呼)
+    let ren = chkRenderer(chart)
 
-    //textAlign
-    let textAlign = get(opt, 'textAlign')
-    if (textAlign !== 'left' && textAlign !== 'center' && textAlign !== 'rigth') {
-        textAlign = 'center' //預設center, 文字中點在點p上
-    }
+    //x, y
+    let [x, y] = readPoint(p, 'p')
+
+    //rd
+    let rd = getOptReader('w-highcharts addTextByChart', opt)
+
+    //fontSize
+    let fontSize = rd.num('fontSize', 11, { min: 6 }, 'a number of at least 6') //最小6pt
+
+    //textAlign, 預設center, 文字中點在點p上
+    let textAlign = rd.enum('textAlign', 'center', ['left', 'center', 'right'], 'one of \'left\', \'center\', \'right\'')
     let kpTextAligh = {
         'left': 'start',
         'center': 'middle',
-        'rigth': 'end',
+        'right': 'end',
     }
     textAlign = kpTextAligh[textAlign]
 
     //zIndex
-    let zIndex = get(opt, 'zIndex')
-    if (!isNumber(zIndex)) {
-        zIndex = undefined
-    }
+    let zIndex = rd.num('zIndex', undefined, {}, 'a number')
 
     //style
-    let style = get(opt, 'style')
-    if (!iseobj(style)) {
-        style = {}
-    }
+    let style = rd('style', {}, (v) => iseobj(v) === true, 'a non-empty object', '{}')
 
     //attr
-    let attr = get(opt, 'attr')
-    if (!iseobj(attr)) {
-        attr = {}
+    let attr = rd('attr', {}, (v) => iseobj(v) === true, 'a non-empty object', '{}')
+
+    //cssObj與attrObj, 先於任何繪製建立(展開style與attr時才讀其getter, 讀取拋錯不留已加入圖之元素)
+    let cssObj = {
+        color: '#000',
+        fontFamily: getFontfamily(),
+        fontSize: `${fontSize}pt`,
+        ...style,
+    }
+    let attrObj = { //attr不能用kebab-case會無法識別
+        'name': 'hcextra',
+        'text-anchor': textAlign,
+        'alignment-baseline': 'central', //http://bl.ocks.org/eweitnauer/7325338
+        zIndex, //attr不能用z-index
+        ...attr,
     }
 
-    //x, y
-    let [x, y] = getPointXY(p)
-
-    //renderer
-    let ren = chart.renderer
-
     //g
-    let g = chart.renderer.g().add()
+    let g = ren.g().add()
     g.attr({
         'transform': `translate(${x},${y})`,
         zIndex, //attr不能用z-index
@@ -62,19 +76,8 @@ function addTextByChart(chart, p, text, opt = {}) {
 
     //text
     ren.text(text, 0, 0)
-        .css({
-            color: '#000',
-            fontFamily: getFontfamily(),
-            fontSize: `${fontSize}pt`,
-            ...style,
-        })
-        .attr({ //attr不能用kebab-case會無法識別
-            'name': 'hcextra',
-            'text-anchor': textAlign,
-            'alignment-baseline': 'central', //http://bl.ocks.org/eweitnauer/7325338
-            zIndex, //attr不能用z-index
-            ...attr,
-        })
+        .css(cssObj)
+        .attr(attrObj)
         .add(g)
 
 }

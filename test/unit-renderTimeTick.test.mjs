@@ -77,20 +77,116 @@ describe('unit-renderTimeTick', function() {
         assert.strictEqual(renderTimeTick({ value, isFirst: true }, { format: '%H:%M', useRenderTimeFirstTickToDay: 'true' }), '05:06')
     })
 
-    it('value無法解析(null、非日期字串、NaN)時不拋錯, 年份為空字串、其餘各欄為0補位(現行行為, 保持)', function() {
-        for (let value of [null, 'abc', NaN]) {
-            assert.strictEqual(render(value, '%Y|%m|%d|%H|%M|%S|%L'), '|00|00|00|00|00|000')
+    //spec(裁示8): v.value不是有效之毫秒時間戳時回空字串(刻度標籤留白), 不拋錯、不以目前時間或00渲染
+    it('v.value不是有效之毫秒時間戳(null、undefined、NaN、無限大、超出Date範圍、非數字)時回空字串', function() {
+        let bads = [null, undefined, NaN, Infinity, -Infinity, 8.64e15 + 2, -8.64e15 - 2, 1e300, -1e300, 'abc', '', '1700000000000', '2021-07-08', true, false, {}, [], [1], new Date(0), 10n, Symbol('x')]
+        for (let value of bads) {
+            assert.strictEqual(render(value, '%Y|%m|%d|%H|%M|%S|%L'), '', String(typeof value))
+            assert.strictEqual(render(value), '')
+            //未給opt.format而用v.dateTimeLabelFormat、首個刻度改渲染為年與日期時亦同
+            assert.strictEqual(renderTimeTick({ value, dateTimeLabelFormat: '%H:%M' }), '')
+            assert.strictEqual(renderTimeTick({ value, isFirst: true }, { useRenderTimeFirstTickToDay: true }), '')
         }
     })
 
-    it('value未給(undefined)時以目前時間渲染(現行行為, 保持)', function() {
+    it('value未給(undefined)時不以目前時間渲染(回空字串)', function() {
         mock.timers.enable({ apis: ['Date'], now: ms(2021, 7, 8, 9, 10, 11, 12) })
         try {
-            assert.strictEqual(render(undefined), '2021-07-08 09:10:11.012')
+            assert.strictEqual(render(undefined), '')
+            assert.strictEqual(renderTimeTick({}, { format: FMT }), '')
         }
         finally {
             mock.timers.reset()
         }
+    })
+
+    it('有效毫秒時間戳之邊界: 0、-0、負值與Date可表示範圍之兩端皆照常渲染', function() {
+        assert.strictEqual(render(0, '%Y-%m-%d'), render(-0, '%Y-%m-%d'))
+        assert.notStrictEqual(render(0), '')
+        assert.notStrictEqual(render(-1), '')
+        assert.strictEqual(render(8.64e15, '%Y'), '275760')
+        assert.strictEqual(render(-8.64e15, '%Y'), '-271821')
+        assert.strictEqual(render(8.64e15 + 1, '%Y'), '', 'Date可表示之上限為8.64e15')
+        //模板含固定文字(超出範圍時dayjs之各欄為NaN, 僅以%Y無法與空字串區分)
+        assert.strictEqual(render(8.64e15, 'x%Yx'), 'x275760x')
+        assert.strictEqual(render(-8.64e15, 'x%Yx'), 'x-271821x')
+        assert.strictEqual(render(8.64e15 + 1, 'x%Yx'), '', '正向越界1毫秒')
+        assert.strictEqual(render(-8.64e15 - 1, 'x%Yx'), '', '負向越界1毫秒')
+    })
+
+    it('v非物件(未給、null、數字、字串)時拋固定詞彙之錯誤', function() {
+        for (let v of [undefined, null, 5, 'abc', true]) {
+            assert.throws(() => renderTimeTick(v), (err) => err.message === 'invalid v: must be an object')
+        }
+    })
+
+    it('有效value而opt.format與v.dateTimeLabelFormat皆無有效字串時拋固定詞彙之錯誤(首個刻度改渲染者不需模板)', function() {
+        let value = ms(2019, 3, 4, 5, 6)
+        for (let f of [undefined, null, '', 5, {}]) {
+            assert.throws(() => renderTimeTick({ value, dateTimeLabelFormat: f }), (err) => err.message === 'invalid v.dateTimeLabelFormat: must be a non-empty string')
+        }
+        assert.strictEqual(renderTimeTick({ value, isFirst: true }, { useRenderTimeFirstTickToDay: true }), '2019<br/>03/04')
+        assert.strictEqual(renderTimeTick({ value }, { format: '%Y' }), '2019')
+    })
+
+    it('opt只讀自有屬性: 繼承之format與useRenderTimeFirstTickToDay視為未給; opt為非一般物件時用預設', function() {
+        let value = ms(2019, 3, 4, 5, 6)
+        let v = { value, isFirst: true, dateTimeLabelFormat: '%H:%M' }
+        assert.strictEqual(renderTimeTick(v, Object.create({ format: '%Y', useRenderTimeFirstTickToDay: true })), '05:06')
+        for (let opt of [undefined, null, [], 'abc', 5]) {
+            assert.strictEqual(renderTimeTick(v, opt), '05:06', String(opt))
+        }
+    })
+
+    it('v之屬性讀取拋錯(getter拋錯、已撤銷之Proxy)者: value視為無效而回空字串, isFirst視為非首個, dateTimeLabelFormat視為無有效字串(固定詞彙之錯誤); 不拋原生錯誤', function() {
+        let value = ms(2019, 3, 4, 5, 6)
+        let boom = () => {
+            throw new Error('SECRET-12345')
+        }
+        //mkV, 建立v: key之getter讀取即拋錯, 其餘屬性依rest
+        let mkV = (key, rest = {}) => {
+            let o = { ...rest }
+            Object.defineProperty(o, key, {
+                get() {
+                    return boom()
+                },
+                enumerable: true,
+            })
+            return o
+        }
+        //value讀取拋錯: 回空字串(刻度標籤留白)
+        assert.strictEqual(renderTimeTick(mkV('value', { dateTimeLabelFormat: '%Y' })), '')
+        assert.strictEqual(renderTimeTick(mkV('value'), { format: '%Y', useRenderTimeFirstTickToDay: true }), '')
+        //已撤銷之Proxy: typeof為object, 屬性讀取皆拋錯, 同樣回空字串
+        let rv = Proxy.revocable({}, {})
+        rv.revoke()
+        assert.strictEqual(renderTimeTick(rv.proxy, { format: '%Y' }), '')
+        assert.strictEqual(renderTimeTick(rv.proxy), '')
+        //isFirst讀取拋錯: 視為非首個, 依格式渲染(不拋錯)
+        assert.strictEqual(renderTimeTick(mkV('isFirst', { value, dateTimeLabelFormat: '%H:%M' }), { useRenderTimeFirstTickToDay: true }), '05:06')
+        //dateTimeLabelFormat讀取拋錯且opt.format未給: 固定詞彙之錯誤(不是原生錯誤、不含拋出之訊息)
+        assert.throws(() => renderTimeTick(mkV('dateTimeLabelFormat', { value })), (err) => err.message === 'invalid v.dateTimeLabelFormat: must be a non-empty string')
+        //對照: opt.format有效時不讀dateTimeLabelFormat
+        assert.strictEqual(renderTimeTick(mkV('dateTimeLabelFormat', { value }), { format: '%Y' }), '2019')
+    })
+
+    it('不輸出console(含無效value)', function() {
+        let logs = []
+        let ori = {}
+        for (let k of ['log', 'warn', 'error', 'info', 'debug']) {
+            ori[k] = console[k]
+            console[k] = (...a) => logs.push([k, ...a])
+        }
+        try {
+            render('SECRET-12345')
+            render(NaN)
+        }
+        finally {
+            for (let k of Object.keys(ori)) {
+                console[k] = ori[k]
+            }
+        }
+        assert.deepStrictEqual(logs, [])
     })
 
     //spec: 時間軸採本機時間(getDefOpt之global.useUTC=false), 故同一毫秒時間戳於不同時區渲染為該時區之牆鐘時間
