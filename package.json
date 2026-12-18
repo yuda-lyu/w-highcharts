@@ -1,13 +1,13 @@
 {
   "name": "w-highcharts",
-  "version": "1.0.89",
+  "version": "1.0.90",
   "description": "Highcharts圖表之預設設定、標記與圖上加註輔助函式庫",
   "main": "dist/w-highcharts.umd.js",
   "dependencies": {
-    "wsemi": "^1.9.116"
+    "wsemi": "^1.9.117"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.40"
+    "w-package-tools": "^1.1.41"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
