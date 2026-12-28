@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addCircleByChart">addCircleByChart</a></li><li><a href="global.html#addIndicatorTextByChart">addIndicatorTextByChart</a></li><li><a href="global.html#addLineByChart">addLineByChart</a></li><li><a href="global.html#addPolygonByChart">addPolygonByChart</a></li><li><a href="global.html#addPolylineByChart">addPolylineByChart</a></li><li><a href="global.html#addRectByChart">addRectByChart</a></li><li><a href="global.html#addRectCenterTextByChart">addRectCenterTextByChart</a></li><li><a href="global.html#addRectTextByChart">addRectTextByChart</a></li><li><a href="global.html#addTextByChart">addTextByChart</a></li><li><a href="global.html#chkFinite">chkFinite</a></li><li><a href="global.html#genSerie">genSerie</a></li><li><a href="global.html#getAxisLimitByChart">getAxisLimitByChart</a></li><li><a href="global.html#getColor">getColor</a></li><li><a href="global.html#getConvertLocByChart">getConvertLocByChart</a></li><li><a href="global.html#getDefDataGrouping">getDefDataGrouping</a></li><li><a href="global.html#getDefDateFmt">getDefDateFmt</a></li><li><a href="global.html#getDefMarker">getDefMarker</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getDefUnits">getDefUnits</a></li><li><a href="global.html#getPicCenter">getPicCenter</a></li><li><a href="global.html#getPointXY">getPointXY</a></li><li><a href="global.html#getSeriesLimit">getSeriesLimit</a></li><li><a href="global.html#getSizeWH">getSizeWH</a></li><li><a href="global.html#iniMarkers">iniMarkers</a></li><li><a href="global.html#readAxisLimit">readAxisLimit</a></li><li><a href="global.html#readNonNeg">readNonNeg</a></li><li><a href="global.html#readPoint">readPoint</a></li><li><a href="global.html#readPoints">readPoints</a></li><li><a href="global.html#readSize">readSize</a></li><li><a href="global.html#renderNoDataByChart">renderNoDataByChart</a></li><li><a href="global.html#renderTimeTick">renderTimeTick</a></li><li><a href="global.html#setFontfamily">setFontfamily</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addCircleByChart">addCircleByChart</a></li><li><a href="global.html#addIndicatorTextByChart">addIndicatorTextByChart</a></li><li><a href="global.html#addLineByChart">addLineByChart</a></li><li><a href="global.html#addPolygonByChart">addPolygonByChart</a></li><li><a href="global.html#addPolylineByChart">addPolylineByChart</a></li><li><a href="global.html#addRectByChart">addRectByChart</a></li><li><a href="global.html#addRectCenterTextByChart">addRectCenterTextByChart</a></li><li><a href="global.html#addRectTextByChart">addRectTextByChart</a></li><li><a href="global.html#addTextByChart">addTextByChart</a></li><li><a href="global.html#chkFinite">chkFinite</a></li><li><a href="global.html#genSerie">genSerie</a></li><li><a href="global.html#getAxisLimitByChart">getAxisLimitByChart</a></li><li><a href="global.html#getColor">getColor</a></li><li><a href="global.html#getConvertLocByChart">getConvertLocByChart</a></li><li><a href="global.html#getDefDataGrouping">getDefDataGrouping</a></li><li><a href="global.html#getDefDateFmt">getDefDateFmt</a></li><li><a href="global.html#getDefMarker">getDefMarker</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getDefUnits">getDefUnits</a></li><li><a href="global.html#getLineSetting">getLineSetting</a></li><li><a href="global.html#getLineStyle">getLineStyle</a></li><li><a href="global.html#getMarker">getMarker</a></li><li><a href="global.html#getPicCenter">getPicCenter</a></li><li><a href="global.html#getPointXY">getPointXY</a></li><li><a href="global.html#getSeriesLimit">getSeriesLimit</a></li><li><a href="global.html#getSizeWH">getSizeWH</a></li><li><a href="global.html#getStrokeDasharrayFromLineStyle">getStrokeDasharrayFromLineStyle</a></li><li><a href="global.html#iniMarkers">iniMarkers</a></li><li><a href="global.html#readAxisLimit">readAxisLimit</a></li><li><a href="global.html#readIndex">readIndex</a></li><li><a href="global.html#readNonNeg">readNonNeg</a></li><li><a href="global.html#readPoint">readPoint</a></li><li><a href="global.html#readPoints">readPoints</a></li><li><a href="global.html#readSize">readSize</a></li><li><a href="global.html#renderNoDataByChart">renderNoDataByChart</a></li><li><a href="global.html#renderTimeTick">renderTimeTick</a></li><li><a href="global.html#setFontfamily">setFontfamily</a></li></ul>
     
 </nav>
 
@@ -46,9 +46,10 @@
     <section>
         <article>
             <pre class="prettyprint source linenums"><code>import isenum from 'wsemi/src/isenum.mjs'
+import iseint from 'wsemi/src/iseint.mjs'
 
 
-//內部模組(不匯出至套件進入點): 一般參數(座標、尺寸、半徑、點列)之讀取與檢測, 無效即拋固定詞彙之錯誤
+//內部模組(不匯出至套件進入點): 一般參數(座標、尺寸、半徑、點列、序號)之讀取與檢測, 無效即拋固定詞彙之錯誤
 //訊息格式為'invalid &lt;參數名>: must be &lt;說明>', 參數名與說明皆為程式常數, 不含輸入值(不回顯輸入)
 
 
@@ -229,6 +230,22 @@ function readNonNeg(v, name) {
 
 
 /**
+ * 讀取序號(內部用，getColor、getMarker、getLineStyle與getLineSetting共用)
+ *
+ * @param {Number|String} v 輸入值，須為非負整數(字串型數字可)
+ * @param {String} name 輸入參數名(程式常數)，用於錯誤訊息
+ * @returns {Number} 回傳數值(-0轉為0)
+ */
+function readIndex(v, name) {
+    if (iseint(v, { min: 0 }) !== true) {
+        fail(name, 'a non-negative integer')
+    }
+    let n = Number(v)
+    return n === 0 ? 0 : n
+}
+
+
+/**
  * 讀取點列[[x, y], ...](內部用)
  *
  * @param {Array} ps 輸入點列，須為陣列，各點同readPoint
@@ -266,7 +283,7 @@ function chkFinite(name, vs) {
 }
 
 
-export { readPoint, readSize, readNonNeg, readPoints, chkFinite, isArr, isTyped, isArrLike, at, lenOf, toNum }
+export { readPoint, readSize, readNonNeg, readIndex, readPoints, chkFinite, isArr, isTyped, isArrLike, at, lenOf, toNum }
 </code></pre>
         </article>
     </section>
@@ -281,7 +298,7 @@ export { readPoint, readSize, readNonNeg, readPoints, chkFinite, isArr, isTyped,
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 28 2026 07:12:20 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 28 2026 16:42:34 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

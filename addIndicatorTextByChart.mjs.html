@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addCircleByChart">addCircleByChart</a></li><li><a href="global.html#addIndicatorTextByChart">addIndicatorTextByChart</a></li><li><a href="global.html#addLineByChart">addLineByChart</a></li><li><a href="global.html#addPolygonByChart">addPolygonByChart</a></li><li><a href="global.html#addPolylineByChart">addPolylineByChart</a></li><li><a href="global.html#addRectByChart">addRectByChart</a></li><li><a href="global.html#addRectCenterTextByChart">addRectCenterTextByChart</a></li><li><a href="global.html#addRectTextByChart">addRectTextByChart</a></li><li><a href="global.html#addTextByChart">addTextByChart</a></li><li><a href="global.html#chkFinite">chkFinite</a></li><li><a href="global.html#genSerie">genSerie</a></li><li><a href="global.html#getAxisLimitByChart">getAxisLimitByChart</a></li><li><a href="global.html#getColor">getColor</a></li><li><a href="global.html#getConvertLocByChart">getConvertLocByChart</a></li><li><a href="global.html#getDefDataGrouping">getDefDataGrouping</a></li><li><a href="global.html#getDefDateFmt">getDefDateFmt</a></li><li><a href="global.html#getDefMarker">getDefMarker</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getDefUnits">getDefUnits</a></li><li><a href="global.html#getPicCenter">getPicCenter</a></li><li><a href="global.html#getPointXY">getPointXY</a></li><li><a href="global.html#getSeriesLimit">getSeriesLimit</a></li><li><a href="global.html#getSizeWH">getSizeWH</a></li><li><a href="global.html#iniMarkers">iniMarkers</a></li><li><a href="global.html#readAxisLimit">readAxisLimit</a></li><li><a href="global.html#readNonNeg">readNonNeg</a></li><li><a href="global.html#readPoint">readPoint</a></li><li><a href="global.html#readPoints">readPoints</a></li><li><a href="global.html#readSize">readSize</a></li><li><a href="global.html#renderNoDataByChart">renderNoDataByChart</a></li><li><a href="global.html#renderTimeTick">renderTimeTick</a></li><li><a href="global.html#setFontfamily">setFontfamily</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addCircleByChart">addCircleByChart</a></li><li><a href="global.html#addIndicatorTextByChart">addIndicatorTextByChart</a></li><li><a href="global.html#addLineByChart">addLineByChart</a></li><li><a href="global.html#addPolygonByChart">addPolygonByChart</a></li><li><a href="global.html#addPolylineByChart">addPolylineByChart</a></li><li><a href="global.html#addRectByChart">addRectByChart</a></li><li><a href="global.html#addRectCenterTextByChart">addRectCenterTextByChart</a></li><li><a href="global.html#addRectTextByChart">addRectTextByChart</a></li><li><a href="global.html#addTextByChart">addTextByChart</a></li><li><a href="global.html#chkFinite">chkFinite</a></li><li><a href="global.html#genSerie">genSerie</a></li><li><a href="global.html#getAxisLimitByChart">getAxisLimitByChart</a></li><li><a href="global.html#getColor">getColor</a></li><li><a href="global.html#getConvertLocByChart">getConvertLocByChart</a></li><li><a href="global.html#getDefDataGrouping">getDefDataGrouping</a></li><li><a href="global.html#getDefDateFmt">getDefDateFmt</a></li><li><a href="global.html#getDefMarker">getDefMarker</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getDefUnits">getDefUnits</a></li><li><a href="global.html#getLineSetting">getLineSetting</a></li><li><a href="global.html#getLineStyle">getLineStyle</a></li><li><a href="global.html#getMarker">getMarker</a></li><li><a href="global.html#getPicCenter">getPicCenter</a></li><li><a href="global.html#getPointXY">getPointXY</a></li><li><a href="global.html#getSeriesLimit">getSeriesLimit</a></li><li><a href="global.html#getSizeWH">getSizeWH</a></li><li><a href="global.html#getStrokeDasharrayFromLineStyle">getStrokeDasharrayFromLineStyle</a></li><li><a href="global.html#iniMarkers">iniMarkers</a></li><li><a href="global.html#readAxisLimit">readAxisLimit</a></li><li><a href="global.html#readIndex">readIndex</a></li><li><a href="global.html#readNonNeg">readNonNeg</a></li><li><a href="global.html#readPoint">readPoint</a></li><li><a href="global.html#readPoints">readPoints</a></li><li><a href="global.html#readSize">readSize</a></li><li><a href="global.html#renderNoDataByChart">renderNoDataByChart</a></li><li><a href="global.html#renderTimeTick">renderTimeTick</a></li><li><a href="global.html#setFontfamily">setFontfamily</a></li></ul>
     
 </nav>
 
@@ -64,7 +64,7 @@ import addTextByChart from './addTextByChart.mjs'
  * @param {Object|Array} rectShift 輸入由第1個指向處拉遠之平移量，為{ x, y }物件或[x, y]陣列，單位為像素
  * @param {Object|Array} rectSize 輸入文字矩形尺寸，為{ w, h }物件或[w, h]陣列，各分量須不小於0，單位為像素
  * @param {String} text 輸入文字(可含HTML標籤)
- * @param {Object} [opt={}] 輸入設定物件，只讀其自有屬性，非一般物件時全用預設，亦傳給addTextByChart
+ * @param {Object} [opt={}] 輸入設定物件，只讀其自有屬性且各鍵只讀一次，非一般物件時全用預設，亦傳給addTextByChart
  * @param {Number} [opt.lineWidth=1] 輸入線寬數字，須為不小於0之數字，超出範圍用預設，預設1
  * @param {String} [opt.lineColor='#aaa'] 輸入線色字串，須為非空字串，預設'#aaa'
  * @param {String} [opt.lineStyle='Solid'] 輸入線型字串，須為非空字串，預設'Solid'
@@ -72,7 +72,7 @@ import addTextByChart from './addTextByChart.mjs'
  * @param {String} [opt.connAlign='left'] 輸入連接線方向字串，可選'left'、'right'，其餘用預設，預設'left'
  * @param {Number} [opt.shiftLen=20] 輸入平移線長度數字，須為不小於0之數字，超出範圍用預設，預設20
  * @param {Number} [opt.circleSize=4] 輸入圓點半徑數字，須為不小於0之數字，超出範圍用預設，預設4
- * @param {Number} [opt.zIndex=undefined] 輸入層級數字，須為數字，預設undefined
+ * @param {Number} [opt.zIndex=undefined] 輸入層級數字，用於線、圓點與文字，須為數字，預設undefined
  */
 function addIndicatorTextByChart(chart, ps, rectShift, rectSize, text, opt = {}) {
 
@@ -167,10 +167,10 @@ function addIndicatorTextByChart(chart, ps, rectShift, rectSize, text, opt = {})
     addLineByChart(c, { x: nx, y: ny }, { x: ntx, y: nty }, optLine)
 
     //addCircleByChart 拉遠平移圓點
-    addCircleByChart(c, { x: ntx, y: nty }, circleSize, { edgeWidth: 0, faceColor: circleColor })
+    addCircleByChart(c, { x: ntx, y: nty }, circleSize, { edgeWidth: 0, faceColor: circleColor, zIndex })
 
-    //addTextByChart 文字
-    addTextByChart(c, { x: tx, y: ty }, text, opt)
+    //addTextByChart 文字, 以rd讀得之值轉交(不重讀opt)
+    addTextByChart(c, { x: tx, y: ty }, text, rd.rest())
 
 }
 
@@ -190,7 +190,7 @@ export default addIndicatorTextByChart
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 28 2026 07:12:20 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 28 2026 16:42:34 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
