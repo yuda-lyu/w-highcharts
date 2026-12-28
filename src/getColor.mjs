@@ -1,8 +1,7 @@
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import oc from 'wsemi/src/color.mjs'
-import iseint from 'wsemi/src/iseint.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
-import { isArr, lenOf, at } from './_readPair.mjs'
+import { isArr, lenOf, at, readIndex } from './_readPair.mjs'
 
 
 //toUnit, 0~1之有限數字(含數字字串)轉為數值, 否則回傳null
@@ -26,14 +25,8 @@ function toUnit(v) {
  */
 function getColor(i, opt = {}) {
 
-    //i
-    if (iseint(i, { min: 0 }) !== true) {
-        throw new Error('invalid i: must be a non-negative integer')
-    }
-    let k = Number(typeof i === 'string' ? i.trim() : i)
-    if (k === 0) {
-        k = 0 //-0
-    }
+    //k, 序號
+    let k = readIndex(i, 'i')
 
     //rd
     let rd = getOptReader('w-highcharts getColor', opt)

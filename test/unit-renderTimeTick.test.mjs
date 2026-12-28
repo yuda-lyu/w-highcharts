@@ -77,6 +77,15 @@ describe('unit-renderTimeTick', function() {
         assert.strictEqual(renderTimeTick({ value, isFirst: true }, { format: '%H:%M', useRenderTimeFirstTickToDay: 'true' }), '05:06')
     })
 
+    it('v.isFirst須恰為布林true才視為首個刻度(Highcharts所給者為布林); 其他值(含真值)照格式渲染', function() {
+        let value = ms(2019, 3, 4, 5, 6)
+        let opt = { useRenderTimeFirstTickToDay: true }
+        for (let isFirst of ['true', 'false', 1, 0, {}, [], Object(true), null, undefined, '']) {
+            assert.strictEqual(renderTimeTick({ value, isFirst, dateTimeLabelFormat: '%H:%M' }, opt), '05:06', `${typeof isFirst} ${String(isFirst)}`)
+        }
+        assert.strictEqual(renderTimeTick({ value, isFirst: true, dateTimeLabelFormat: '%H:%M' }, opt), '2019<br/>03/04')
+    })
+
     //spec(裁示8): v.value不是有效之毫秒時間戳時回空字串(刻度標籤留白), 不拋錯、不以目前時間或00渲染
     it('v.value不是有效之毫秒時間戳(null、undefined、NaN、無限大、超出Date範圍、非數字)時回空字串', function() {
         let bads = [null, undefined, NaN, Infinity, -Infinity, 8.64e15 + 2, -8.64e15 - 2, 1e300, -1e300, 'abc', '', '1700000000000', '2021-07-08', true, false, {}, [], [1], new Date(0), 10n, Symbol('x')]

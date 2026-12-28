@@ -54,10 +54,10 @@ function getConvertLocByChart(chart, opt = {}) {
     let area = readPlotArea(chart)
 
     //readAxisLimit, xOk與yOk為該軸之兩界是否皆已定(單側軸界未定時lims以0表示, 但不得以0代替而換算)
-    let { lims, xOk, yOk } = readAxisLimit(chart, opt)
+    let { lims, xOk, yOk, rd: rdAxis } = readAxisLimit(chart, opt)
 
-    //rd
-    let rd = getOptReader('w-highcharts getConvertLocByChart', opt)
+    //rd, 以readAxisLimit已讀得之值建立(opt之各鍵只讀一次, 含debug與funLog)
+    let rd = getOptReader('w-highcharts getConvertLocByChart', rdAxis.rest())
 
     //cvLim, 其回傳值經檢測為四個有限數字, 以之取代軸範圍(含未定之界)
     let cvLim = rd('cvLim', null, (v) => typeof v === 'function', 'a function', 'null')

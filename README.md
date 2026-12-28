@@ -42,11 +42,15 @@ Highcharts圖表之預設設定、標記與圖上加註輔助函式庫
 | getDefMarker |  | 產生Highcharts標記物件 |
 | getDefOpt |  | 取得Highcharts繪圖設定物件 |
 | getDefUnits |  | 取得Highcharts時間單位陣列 |
+| getLineSetting | i, [opt] | 取得第i組線條設定(線色、線型與標記) |
+| getLineStyle | i | 取得第i個線型名稱 |
+| getMarker | i, [opt] | 取得第i個標記 |
 | getPicCenter | xLimMin, xLimMax, yLimMin, yLimMax, [invXY] | 取得圖之中心點(兩軸範圍之中點) |
 | getPointXY | p | 取得座標[x, y] |
 | getSeriesLimit | ltseries | 取得數列資料之x與y範圍 |
 | getSizeWH | size | 取得尺寸[w, h] |
-| iniMarkers | Highcharts | 初始化Highcharts擴充標記 |
+| getStrokeDasharrayFromLineStyle | lineStyle | 由線型名稱取得虛線樣式(stroke-dasharray) |
+| iniMarkers | [Highcharts] | 初始化Highcharts擴充標記 |
 | renderNoDataByChart | chart, [opt] | 於圖上繪製無有效資料之提示框(置於繪圖區中心) |
 | renderTimeTick | v, [opt], [opt.format], [opt.useRenderTimeFirstTickToDay] | 渲染Highcharts時間軸刻度標籤文字 |
 | setFontfamily | fontFamily | 設定圖上文字(addTextByChart等)使用之字型，存於window.Highcharts |
@@ -56,8 +60,8 @@ Highcharts圖表之預設設定、標記與圖上加註輔助函式庫
 
 ## 輸入檢測與錯誤處理
 缺值或無效值不會被靜默畫在錯誤位置,依參數性質分兩類處理:
-- **一般參數**(座標 `p`、尺寸 `size`、圓半徑、折線與多邊形點列、線段端點、指示線 `ps`、`getPicCenter` 之四個範圍、`getColor` 之序號 `i`、`getSeriesLimit` 之數列陣列、`chart` 與 `v` 等):無效即拋錯,不以 0 或預設值代替.座標與尺寸之分量須為有限數字(數字字串可,如 `'0'`;`0` 與 `-0` 皆合法),尺寸須不小於 0;物件形式取自有鍵(座標 `x`、`y`,尺寸 `w`、`h`),無該鍵才取索引 0、1.
-- **設定值**(`opt` 內各鍵:線寬、顏色、字級、對齊、`indXAxis`、`hueSliceNum`、`format` 等):由 wsemi 之 `getOptReader` 讀取,只讀 `opt` 之自有屬性,無效值(型別不符、超出範圍)改用預設值,不拋錯;`opt` 非一般物件時全用預設.`opt.debug` 為 `true` 時才輸出警告(出口可由 `opt.funLog` 指定,未給用 `console.warn`),平時不輸出任何訊息.
+- **一般參數**(座標 `p`、尺寸 `size`、圓半徑、折線與多邊形點列、線段端點、指示線 `ps`、`getPicCenter` 之四個範圍、`getColor`、`getMarker`、`getLineStyle`、`getLineSetting` 之序號 `i` 與 `genSerie` 於 `'markers'` 模式之 `i`〔非負整數,數字字串可〕、`getSeriesLimit` 之數列陣列、`iniMarkers` 所傳入之 `Highcharts`、`chart` 與 `v` 等):無效即拋錯,不以 0 或預設值代替.座標與尺寸之分量須為有限數字(數字字串可,如 `'0'`;`0` 與 `-0` 皆合法),尺寸須不小於 0;物件形式取自有鍵(座標 `x`、`y`,尺寸 `w`、`h`),無該鍵才取索引 0、1.
+- **設定值**(`opt` 內各鍵:線寬、顏色、字級、對齊、`indXAxis`、`hueSliceNum`、`format` 等):由 wsemi 之 `getOptReader` 讀取,只讀 `opt` 之自有屬性,且各鍵於一次呼叫中只讀一次,無效值(型別不符、超出範圍)改用預設值,不拋錯;`opt` 非一般物件時全用預設.`opt.debug` 為 `true` 時才輸出警告(出口可由 `opt.funLog` 指定,未給用 `console.warn`),平時不輸出任何訊息.
 
 錯誤訊息為固定詞彙(`invalid <參數名>: must be <說明>`),只含程式常數之參數名與說明,**不回顯輸入值**.
 
@@ -111,6 +115,22 @@ Add script for w-highcharts.
 ```
 
 ## Breaking changes
+### 晚於 1.0.96 之版本
+未列於下表之有效輸入,其回傳值與繪圖結果不變.
+
+| 項目 | 改前 | 改後 | 使用端該怎麼改 |
+| --- | --- | --- | --- |
+| `iniMarkers(Highcharts)` 之註冊對象 | 不理會傳入者,一律註冊至 `window.Highcharts`;沒有 `window.Highcharts` 時拋原生 `TypeError` | 有傳入者註冊至傳入者;未給(`undefined`、`null`)才註冊至 `window.Highcharts`;無可用者拋 `invalid Highcharts: must have a valid SVGRenderer` | 傳入者即為 `window.Highcharts` 者不必改;兩者為不同物件而要註冊至全域者,改為不傳;原傳入無效物件者改傳 Highcharts 或不傳 |
+| `iniMarkers` 之回傳值 | `undefined` | 標記物件(所註冊之 `SVGRenderer.prototype.symbols`) | 不必改 |
+| `getMarker(i)`、`getLineStyle(i)` 之序號無效(負數、小數、非數字、未給、空字串、布林等) | 視值而異:拋原生 `TypeError`、回傳 `undefined`,或當成第 0 個 | 一律拋 `invalid i: must be a non-negative integer`,同 `getColor` | 改給非負整數(數字字串可) |
+| `addIndicatorTextByChart` 之 `opt.zIndex` | 用於線與文字,未用於圓點 | 線、圓點與文字皆用 | 不必改;圓點要另定層級者改以 `addCircleByChart` 自行加入 |
+| `getLineSetting(i, opt)` 之 `markerFacecolor` | 一律取預設色表之第 i 色,與線色不同色 | 取 `opt` 之 `listL`、`listS`、`hueSliceNum` 所定色表之第 i 色,與線色同色而透明度為 0.2 | 有給色表選項而要保留原填滿色者,自行以 `getColor(i, { opacity: 0.2 })` 取代;未給者結果不變 |
+| 線型 `'DashDot'`、`'LongDashDot'`、`'LongDashDotDot'`(`getStrokeDasharrayFromLineStyle`、`getStrokeFromLineStyle` 與各 `add*ByChart` 之 `opt.lineStyle`) | 畫成實線 | 畫成與 Highcharts 同名線型相同之虛線 | 要實線者改給 `'Solid'` |
+| `renderTimeTick` 之 `v.isFirst` | 任何真值(如 `'false'`、`1`)皆視為首個刻度 | 須恰為 `true` | 由 Highcharts 呼叫者不必改(其值為布林);自行組 `v` 者改給布林 |
+| `addPolylineByChart`、`addRectTextByChart`、`addRectCenterTextByChart`、`addIndicatorTextByChart`、`getConvertLocByChart`、`getLineSetting` 之 `opt` | 逐段或逐個元素重讀,呼叫途中改變者前後不一 | 每個鍵於一次呼叫中只讀一次,全部元素用同一份值;交給下層函數之鍵只含可列舉之自有屬性 | 以一般物件給選項者不必改;以 `Object.defineProperty` 給選項者加 `enumerable: true` |
+| `addTextByChart` 於加入群組後拋錯(如 `text` 為無法轉為字串之物件) | 圖上留下空群組 | 移除該群組後原樣向外拋出同一錯誤 | 不必改 |
+
+### 晚於 1.0.87 之版本
 與 1.0.87 及之前版本之行為差異:有效輸入之繪圖結果不變;以下為輸入無效或邊界時之改變:
 - `getPointXY`、`getSizeWH`、各 `add*ByChart` 之座標、尺寸、圓半徑、折線與多邊形點列、指示線 `ps`(1 或 2 點)無效時拋錯(原靜默以 0 代替,或以 `undefined`、`NaN` 座標繪出;另 `getPointXY` 原以 `||` 取值,x 為 0 時會誤取索引 0).數字字串現可接受(`'0'` 視為 0).
 - `addPolygonByChart` 之頂點可為 `{ x, y }` 物件(原產生 `undefined` 座標).

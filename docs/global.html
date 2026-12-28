@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addCircleByChart">addCircleByChart</a></li><li><a href="global.html#addIndicatorTextByChart">addIndicatorTextByChart</a></li><li><a href="global.html#addLineByChart">addLineByChart</a></li><li><a href="global.html#addPolygonByChart">addPolygonByChart</a></li><li><a href="global.html#addPolylineByChart">addPolylineByChart</a></li><li><a href="global.html#addRectByChart">addRectByChart</a></li><li><a href="global.html#addRectCenterTextByChart">addRectCenterTextByChart</a></li><li><a href="global.html#addRectTextByChart">addRectTextByChart</a></li><li><a href="global.html#addTextByChart">addTextByChart</a></li><li><a href="global.html#chkFinite">chkFinite</a></li><li><a href="global.html#genSerie">genSerie</a></li><li><a href="global.html#getAxisLimitByChart">getAxisLimitByChart</a></li><li><a href="global.html#getColor">getColor</a></li><li><a href="global.html#getConvertLocByChart">getConvertLocByChart</a></li><li><a href="global.html#getDefDataGrouping">getDefDataGrouping</a></li><li><a href="global.html#getDefDateFmt">getDefDateFmt</a></li><li><a href="global.html#getDefMarker">getDefMarker</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getDefUnits">getDefUnits</a></li><li><a href="global.html#getPicCenter">getPicCenter</a></li><li><a href="global.html#getPointXY">getPointXY</a></li><li><a href="global.html#getSeriesLimit">getSeriesLimit</a></li><li><a href="global.html#getSizeWH">getSizeWH</a></li><li><a href="global.html#iniMarkers">iniMarkers</a></li><li><a href="global.html#readAxisLimit">readAxisLimit</a></li><li><a href="global.html#readNonNeg">readNonNeg</a></li><li><a href="global.html#readPoint">readPoint</a></li><li><a href="global.html#readPoints">readPoints</a></li><li><a href="global.html#readSize">readSize</a></li><li><a href="global.html#renderNoDataByChart">renderNoDataByChart</a></li><li><a href="global.html#renderTimeTick">renderTimeTick</a></li><li><a href="global.html#setFontfamily">setFontfamily</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#addCircleByChart">addCircleByChart</a></li><li><a href="global.html#addIndicatorTextByChart">addIndicatorTextByChart</a></li><li><a href="global.html#addLineByChart">addLineByChart</a></li><li><a href="global.html#addPolygonByChart">addPolygonByChart</a></li><li><a href="global.html#addPolylineByChart">addPolylineByChart</a></li><li><a href="global.html#addRectByChart">addRectByChart</a></li><li><a href="global.html#addRectCenterTextByChart">addRectCenterTextByChart</a></li><li><a href="global.html#addRectTextByChart">addRectTextByChart</a></li><li><a href="global.html#addTextByChart">addTextByChart</a></li><li><a href="global.html#chkFinite">chkFinite</a></li><li><a href="global.html#genSerie">genSerie</a></li><li><a href="global.html#getAxisLimitByChart">getAxisLimitByChart</a></li><li><a href="global.html#getColor">getColor</a></li><li><a href="global.html#getConvertLocByChart">getConvertLocByChart</a></li><li><a href="global.html#getDefDataGrouping">getDefDataGrouping</a></li><li><a href="global.html#getDefDateFmt">getDefDateFmt</a></li><li><a href="global.html#getDefMarker">getDefMarker</a></li><li><a href="global.html#getDefOpt">getDefOpt</a></li><li><a href="global.html#getDefUnits">getDefUnits</a></li><li><a href="global.html#getLineSetting">getLineSetting</a></li><li><a href="global.html#getLineStyle">getLineStyle</a></li><li><a href="global.html#getMarker">getMarker</a></li><li><a href="global.html#getPicCenter">getPicCenter</a></li><li><a href="global.html#getPointXY">getPointXY</a></li><li><a href="global.html#getSeriesLimit">getSeriesLimit</a></li><li><a href="global.html#getSizeWH">getSizeWH</a></li><li><a href="global.html#getStrokeDasharrayFromLineStyle">getStrokeDasharrayFromLineStyle</a></li><li><a href="global.html#iniMarkers">iniMarkers</a></li><li><a href="global.html#readAxisLimit">readAxisLimit</a></li><li><a href="global.html#readIndex">readIndex</a></li><li><a href="global.html#readNonNeg">readNonNeg</a></li><li><a href="global.html#readPoint">readPoint</a></li><li><a href="global.html#readPoints">readPoints</a></li><li><a href="global.html#readSize">readSize</a></li><li><a href="global.html#renderNoDataByChart">renderNoDataByChart</a></li><li><a href="global.html#renderTimeTick">renderTimeTick</a></li><li><a href="global.html#setFontfamily">setFontfamily</a></li></ul>
     
 </nav>
 
@@ -897,7 +897,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，只讀其自有屬性，非一般物件時全用預設，亦傳給addTextByChart</p>
+            <td class="description last"><p>輸入設定物件，只讀其自有屬性且各鍵只讀一次，非一般物件時全用預設，亦傳給addTextByChart</p>
                 <h6>Properties</h6>
                 
 
@@ -1238,7 +1238,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入層級數字，須為數字，預設undefined</p></td>
+            <td class="description last"><p>輸入層級數字，用於線、圓點與文字，須為數字，預設undefined</p></td>
         </tr>
 
     
@@ -2166,7 +2166,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="addPolylineByChart.mjs.html">addPolylineByChart.mjs</a>, <a href="addPolylineByChart.mjs.html#line15">line 15</a>
+        <a href="addPolylineByChart.mjs.html">addPolylineByChart.mjs</a>, <a href="addPolylineByChart.mjs.html#line16">line 16</a>
     </li></ul></dd>
     
 
@@ -2347,7 +2347,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，同addLineByChart</p></td>
+            <td class="description last"><p>輸入設定物件，同addLineByChart，各鍵只讀一次，全部線段用同一份設定</p></td>
         </tr>
 
     
@@ -2892,7 +2892,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="addRectCenterTextByChart.mjs.html">addRectCenterTextByChart.mjs</a>, <a href="addRectCenterTextByChart.mjs.html#line18">line 18</a>
+        <a href="addRectCenterTextByChart.mjs.html">addRectCenterTextByChart.mjs</a>, <a href="addRectCenterTextByChart.mjs.html#line19">line 19</a>
     </li></ul></dd>
     
 
@@ -3151,7 +3151,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，同addRectByChart與addTextByChart</p></td>
+            <td class="description last"><p>輸入設定物件，同addRectByChart與addTextByChart，各鍵只讀一次，矩形與文字用同一份設定</p></td>
         </tr>
 
     
@@ -3198,7 +3198,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="addRectTextByChart.mjs.html">addRectTextByChart.mjs</a>, <a href="addRectTextByChart.mjs.html#line18">line 18</a>
+        <a href="addRectTextByChart.mjs.html">addRectTextByChart.mjs</a>, <a href="addRectTextByChart.mjs.html#line19">line 19</a>
     </li></ul></dd>
     
 
@@ -3457,7 +3457,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，同addRectByChart與addTextByChart</p></td>
+            <td class="description last"><p>輸入設定物件，同addRectByChart與addTextByChart，各鍵只讀一次，矩形與文字用同一份設定</p></td>
         </tr>
 
     
@@ -3998,7 +3998,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line213">line 213</a>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line230">line 230</a>
     </li></ul></dd>
     
 
@@ -4335,6 +4335,9 @@
             
                 
 <span class="param-type">Number</span>
+|
+
+<span class="param-type">String</span>
 
 
 
@@ -4355,7 +4358,7 @@
 
             
 
-            <td class="description last"><p>輸入序號，僅'markers'模式使用，須為非負整數(同getColor)</p></td>
+            <td class="description last"><p>輸入序號，僅'markers'模式使用且於該模式必給，須為非負整數(字串型數字可，同getColor)，未給或無效即拋錯(固定詞彙，不含輸入值)；其他模式不使用</p></td>
         </tr>
 
     
@@ -4426,7 +4429,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getAxisLimitByChart.mjs.html">getAxisLimitByChart.mjs</a>, <a href="getAxisLimitByChart.mjs.html#line85">line 85</a>
+        <a href="getAxisLimitByChart.mjs.html">getAxisLimitByChart.mjs</a>, <a href="getAxisLimitByChart.mjs.html#line86">line 86</a>
     </li></ul></dd>
     
 
@@ -4751,7 +4754,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getColor.mjs.html">getColor.mjs</a>, <a href="getColor.mjs.html#line27">line 27</a>
+        <a href="getColor.mjs.html">getColor.mjs</a>, <a href="getColor.mjs.html#line26">line 26</a>
     </li></ul></dd>
     
 
@@ -6049,6 +6052,602 @@
 
     
 
+    <h4 class="name" id="getLineSetting"><span class="type-signature"></span>getLineSetting<span class="signature">(i, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>取得第i組線條設定(線色、線型與標記)</p>
+<p>線色、標記邊線色與標記填滿色取自同一色表之第i色，只有填滿色之透明度固定為0.2</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="getLineSetting.mjs.html">getLineSetting.mjs</a>, <a href="getLineSetting.mjs.html#line16">line 16</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>i</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+|
+
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入序號，須為非負整數(字串型數字可)，無效即拋錯(固定詞彙，不含輸入值；同getColor)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>opt</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>{}</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設定物件，同getColor(listL、listS、hueSliceNum、opacity)，各鍵只讀一次；其中opacity只用於線色與標記邊線色</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳線條設定物件，含lineColor、lineStyle、marker、markerEdgecolor、markerFacecolor、markerSize</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id="getLineStyle"><span class="type-signature"></span>getLineStyle<span class="signature">(i)</span><span class="type-signature"> &rarr; {String}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>取得第i個線型名稱</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="getLineStyle.mjs.html">getLineStyle.mjs</a>, <a href="getLineStyle.mjs.html#line10">line 10</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>i</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+|
+
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>輸入線型序號，須為非負整數(字串型數字可)，超過線型清單長度者循環，無效即拋錯(固定詞彙，不含輸入值；同getColor)</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳線型名稱(同Highcharts之dashStyle)，可為'Solid'、'LongDash'、'Dash'、'ShortDash'、'ShortDot'、'Dot'、'DashDot'</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">String</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id="getMarker"><span class="type-signature"></span>getMarker<span class="signature">(i, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>取得第i個標記</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="getMarker.mjs.html">getMarker.mjs</a>, <a href="getMarker.mjs.html#line12">line 12</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>i</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+|
+
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入標記序號，須為非負整數(字串型數字可)，超過標記清單(getMarkers)長度者循環，無效即拋錯(固定詞彙，不含輸入值；同getColor)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>opt</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>{}</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設定物件，傳給getMarkers，預設{}</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳標記物件，含symbol(標記名稱)與size(標記尺寸)</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+            
+
+    
+
     <h4 class="name" id="getPicCenter"><span class="type-signature"></span>getPicCenter<span class="signature">(xLimMin, xLimMax, yLimMin, yLimMax, invXY<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Array}</span></h4>
 
     
@@ -6558,8 +7157,8 @@
     <dt class="tag-description">Description:</dt>
     <dd class="tag-description"><ul class="dummy"><li><p>取得數列資料之x與y範圍</p>
 <p>沒有有效值之數列不參與合併(不以0參與)，x與y各自合併；某軸全部數列皆無有效值才回0。有效值以isenum判定(有限數字或數字字串，不收無限大與'0x10')。
-data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart與pointInterval無效或未給時取Highcharts預設0與1)；
-物件或陣列元素未給x(undefined或null)者x同樣推算，給了x而無效者x不參與；缺值元素(null、undefined、非有限數字)之x亦依序推算；字串與布林元素不參與；
+data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInterval(pointStart與pointInterval無效或未給時取Highcharts預設0與1)；
+物件或陣列元素未給x(undefined或null)者x同樣推算，給了x而無效者x不參與；缺值元素(null、undefined、非有限數字)之x亦依序推算；非數字之字串與布林元素不參與；
 陣列(含型別陣列)元素依Highcharts之點寫法：[y]單值者為y(x推算)，[name, y]首值為非數字字串者為名稱(x推算)，其餘為[x, y]；
 數列設有pointIntervalUnit者不推算x(其給定之有效x仍參與)</p></li></ul></dd>
     
@@ -6656,7 +7255,7 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
 
             
 
-            <td class="description last"><p>輸入數列陣列，各數列為含data(陣列或型別陣列)之物件，data之元素可為數字、[y]、[x, y]、[name, y]陣列或{ x, y }物件</p></td>
+            <td class="description last"><p>輸入數列陣列，各數列為含data(陣列或型別陣列)之物件，data之元素可為數字、數字字串、[y]、[x, y]、[name, y]陣列或{ x, y }物件</p></td>
         </tr>
 
     
@@ -6871,7 +7470,7 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
 
     
 
-    <h4 class="name" id="iniMarkers"><span class="type-signature"></span>iniMarkers<span class="signature">(Highcharts)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+    <h4 class="name" id="getStrokeDasharrayFromLineStyle"><span class="type-signature"></span>getStrokeDasharrayFromLineStyle<span class="signature">(lineStyle)</span><span class="type-signature"> &rarr; {String}</span></h4>
 
     
 
@@ -6881,13 +7480,14 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
 <dl class="details">
     
     <dt class="tag-description">Description:</dt>
-    <dd class="tag-description"><ul class="dummy"><li><p>初始化Highcharts擴充標記</p></li></ul></dd>
+    <dd class="tag-description"><ul class="dummy"><li><p>由線型名稱取得虛線樣式(stroke-dasharray)</p>
+<p>線型名稱同Highcharts之dashStyle，虛線樣式與Highcharts於線寬1時所畫者相同(不隨線寬放大)</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="iniMarkers.mjs.html">iniMarkers.mjs</a>, <a href="iniMarkers.mjs.html#line11">line 11</a>
+        <a href="getStrokeDasharrayFromLineStyle.mjs.html">getStrokeDasharrayFromLineStyle.mjs</a>, <a href="getStrokeDasharrayFromLineStyle.mjs.html#line13">line 13</a>
     </li></ul></dd>
     
 
@@ -6959,13 +7559,13 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
 
         <tr>
             
-                <td class="name"><code>Highcharts</code></td>
+                <td class="name"><code>lineStyle</code></td>
             
 
             <td class="type">
             
                 
-<span class="param-type">Object</span>
+<span class="param-type">String</span>
 
 
 
@@ -6976,7 +7576,7 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
 
             
 
-            <td class="description last"><p>輸入Highcharts全域物件</p></td>
+            <td class="description last"><p>輸入線型名稱，不分大小寫，可為'Solid'、'ShortDash'、'ShortDot'、'ShortDashDot'、'ShortDashDotDot'、'Dot'、'Dash'、'LongDash'、'DashDot'、'LongDashDot'、'LongDashDotDot'</p></td>
         </tr>
 
     
@@ -7002,7 +7602,186 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
 
         
 <div class="param-desc">
-    <p>回傳標記物件</p>
+    <p>回傳虛線樣式字串，'Solid'與不認得之名稱回傳空字串(實線)</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">String</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id="iniMarkers"><span class="type-signature"></span>iniMarkers<span class="signature">(Highcharts<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>初始化Highcharts擴充標記</p>
+<p>將擴充標記註冊至Highcharts之SVGRenderer.prototype.symbols，註冊後數列之marker.symbol即可使用getMarkers所列之標記名稱</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="iniMarkers.mjs.html">iniMarkers.mjs</a>, <a href="iniMarkers.mjs.html#line14">line 14</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>Highcharts</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>window.Highcharts</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入Highcharts全域物件，有給則註冊至該物件，未給(undefined、null)則註冊至window.Highcharts；無可用之SVGRenderer即拋錯(固定詞彙，不含輸入值)，且給了而無效者不改用window.Highcharts</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳標記物件，即所註冊之SVGRenderer.prototype.symbols，鍵為標記名稱、值為產生路徑之函數，含Highcharts既有之標記</p>
 </div>
 
 
@@ -7216,7 +7995,7 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
 
         
 <div class="param-desc">
-    <p>回傳{ lims, xOk, yOk }，lims為含xLimMin、xLimMax、yLimMin、yLimMax之範圍物件，xOk與yOk為該軸之兩界是否皆為有限數字</p>
+    <p>回傳{ lims, xOk, yOk, rd }，lims為含xLimMin、xLimMax、yLimMin、yLimMax之範圍物件，xOk與yOk為該軸之兩界是否皆為有限數字，rd為opt之讀取函數(供呼叫端以rd.rest()取其餘選項，不重讀opt)</p>
 </div>
 
 
@@ -7228,6 +8007,191 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
     <dd>
         
 <span class="param-type">Object</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id="readIndex"><span class="type-signature"></span>readIndex<span class="signature">(v, name)</span><span class="type-signature"> &rarr; {Number}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>讀取序號(內部用，getColor、getMarker、getLineStyle與getLineSetting共用)</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line192">line 192</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>v</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Number</span>
+|
+
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>輸入值，須為非負整數(字串型數字可)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>name</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>輸入參數名(程式常數)，用於錯誤訊息</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳數值(-0轉為0)</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Number</span>
 
 
 
@@ -7259,7 +8223,7 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line175">line 175</a>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line176">line 176</a>
     </li></ul></dd>
     
 
@@ -7444,7 +8408,7 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line151">line 151</a>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line152">line 152</a>
     </li></ul></dd>
     
 
@@ -7629,7 +8593,7 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line191">line 191</a>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line208">line 208</a>
     </li></ul></dd>
     
 
@@ -7811,7 +8775,7 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line163">line 163</a>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line164">line 164</a>
     </li></ul></dd>
     
 
@@ -8295,7 +9259,7 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
                 </td>
             
 
-            <td class="description last"><p>輸入Highcharts刻度標籤物件，需含value(毫秒時間戳)與dateTimeLabelFormat(預設模板字串)，非物件即拋錯(固定詞彙，不含輸入值)</p></td>
+            <td class="description last"><p>輸入Highcharts刻度標籤物件，需含value(毫秒時間戳)與dateTimeLabelFormat(預設模板字串)，isFirst(是否為首個刻度，由Highcharts給予之布林值)須恰為true才視為首個刻度，非物件即拋錯(固定詞彙，不含輸入值)</p></td>
         </tr>
 
     
@@ -8648,7 +9612,7 @@ data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart�
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 28 2026 07:12:20 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 28 2026 16:42:34 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

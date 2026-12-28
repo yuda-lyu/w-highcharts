@@ -1,3 +1,4 @@
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { readPoint, readSize, chkFinite } from './_readPair.mjs'
 import { chkRenderer } from './_plotArea.mjs'
 import addRectByChart from './addRectByChart.mjs'
@@ -13,7 +14,7 @@ import addTextByChart from './addTextByChart.mjs'
  * @param {Object|Array} rectLeftTop 輸入矩形左上角座標，為{ x, y }物件或[x, y]陣列，單位為像素
  * @param {Object|Array} rectSize 輸入矩形尺寸，為{ w, h }物件或[w, h]陣列，各分量須不小於0，單位為像素
  * @param {String} text 輸入文字(可含HTML標籤)
- * @param {Object} [opt={}] 輸入設定物件，同addRectByChart與addTextByChart
+ * @param {Object} [opt={}] 輸入設定物件，同addRectByChart與addTextByChart，各鍵只讀一次，矩形與文字用同一份設定
  */
 function addRectTextByChart(chart, rectLeftTop, rectSize, text, opt = {}) {
 
@@ -33,11 +34,14 @@ function addRectTextByChart(chart, rectLeftTop, rectSize, text, opt = {}) {
     let _p = { x: x + w / 2, y: y + h / 2 }
     chkFinite('rectLeftTop and rectSize', [_p.x, _p.y])
 
+    //optSub, 各鍵只讀一次, 矩形與文字共用讀得之值
+    let optSub = getOptReader('w-highcharts addRectTextByChart', opt).rest()
+
     //addRectByChart
-    addRectByChart(c, _lt, { w, h }, opt)
+    addRectByChart(c, _lt, { w, h }, optSub)
 
     //addTextByChart
-    addTextByChart(c, _p, text, opt)
+    addTextByChart(c, _p, text, optSub)
 
 }
 

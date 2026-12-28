@@ -30,7 +30,7 @@ function getLim(axis, key) {
  *
  * @param {Object} chart 輸入Highcharts圖物件，須有非空之xAxis與yAxis陣列，否則拋錯
  * @param {Object} [opt={}] 輸入設定物件，同getAxisLimitByChart
- * @returns {Object} 回傳{ lims, xOk, yOk }，lims為含xLimMin、xLimMax、yLimMin、yLimMax之範圍物件，xOk與yOk為該軸之兩界是否皆為有限數字
+ * @returns {Object} 回傳{ lims, xOk, yOk, rd }，lims為含xLimMin、xLimMax、yLimMin、yLimMax之範圍物件，xOk與yOk為該軸之兩界是否皆為有限數字，rd為opt之讀取函數(供呼叫端以rd.rest()取其餘選項，不重讀opt)
  */
 function readAxisLimit(chart, opt = {}) {
 
@@ -66,6 +66,7 @@ function readAxisLimit(chart, opt = {}) {
         },
         xOk: xmin.ok && xmax.ok,
         yOk: ymin.ok && ymax.ok,
+        rd,
     }
 }
 

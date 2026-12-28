@@ -17,7 +17,7 @@ import addTextByChart from './addTextByChart.mjs'
  * @param {Object|Array} rectShift 輸入由第1個指向處拉遠之平移量，為{ x, y }物件或[x, y]陣列，單位為像素
  * @param {Object|Array} rectSize 輸入文字矩形尺寸，為{ w, h }物件或[w, h]陣列，各分量須不小於0，單位為像素
  * @param {String} text 輸入文字(可含HTML標籤)
- * @param {Object} [opt={}] 輸入設定物件，只讀其自有屬性，非一般物件時全用預設，亦傳給addTextByChart
+ * @param {Object} [opt={}] 輸入設定物件，只讀其自有屬性且各鍵只讀一次，非一般物件時全用預設，亦傳給addTextByChart
  * @param {Number} [opt.lineWidth=1] 輸入線寬數字，須為不小於0之數字，超出範圍用預設，預設1
  * @param {String} [opt.lineColor='#aaa'] 輸入線色字串，須為非空字串，預設'#aaa'
  * @param {String} [opt.lineStyle='Solid'] 輸入線型字串，須為非空字串，預設'Solid'
@@ -25,7 +25,7 @@ import addTextByChart from './addTextByChart.mjs'
  * @param {String} [opt.connAlign='left'] 輸入連接線方向字串，可選'left'、'right'，其餘用預設，預設'left'
  * @param {Number} [opt.shiftLen=20] 輸入平移線長度數字，須為不小於0之數字，超出範圍用預設，預設20
  * @param {Number} [opt.circleSize=4] 輸入圓點半徑數字，須為不小於0之數字，超出範圍用預設，預設4
- * @param {Number} [opt.zIndex=undefined] 輸入層級數字，須為數字，預設undefined
+ * @param {Number} [opt.zIndex=undefined] 輸入層級數字，用於線、圓點與文字，須為數字，預設undefined
  */
 function addIndicatorTextByChart(chart, ps, rectShift, rectSize, text, opt = {}) {
 
@@ -120,10 +120,10 @@ function addIndicatorTextByChart(chart, ps, rectShift, rectSize, text, opt = {})
     addLineByChart(c, { x: nx, y: ny }, { x: ntx, y: nty }, optLine)
 
     //addCircleByChart 拉遠平移圓點
-    addCircleByChart(c, { x: ntx, y: nty }, circleSize, { edgeWidth: 0, faceColor: circleColor })
+    addCircleByChart(c, { x: ntx, y: nty }, circleSize, { edgeWidth: 0, faceColor: circleColor, zIndex })
 
-    //addTextByChart 文字
-    addTextByChart(c, { x: tx, y: ty }, text, opt)
+    //addTextByChart 文字, 以rd讀得之值轉交(不重讀opt)
+    addTextByChart(c, { x: tx, y: ty }, text, rd.rest())
 
 }
 

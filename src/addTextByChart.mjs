@@ -69,16 +69,23 @@ function addTextByChart(chart, p, text, opt = {}) {
 
     //g
     let g = ren.g().add()
-    g.attr({
-        'transform': `translate(${x},${y})`,
-        zIndex, //attr不能用z-index
-    })
+    try {
+        g.attr({
+            'transform': `translate(${x},${y})`,
+            zIndex, //attr不能用z-index
+        })
 
-    //text
-    ren.text(text, 0, 0)
-        .css(cssObj)
-        .attr(attrObj)
-        .add(g)
+        //text
+        ren.text(text, 0, 0)
+            .css(cssObj)
+            .attr(attrObj)
+            .add(g)
+    }
+    catch (err) {
+        //群組已加入圖而其後拋錯(如text為無法轉為字串之物件)時, 移除該群組再原樣向外拋, 不留空群組
+        g.destroy()
+        throw err
+    }
 
 }
 

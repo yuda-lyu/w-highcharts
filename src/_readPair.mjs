@@ -1,7 +1,8 @@
 import isenum from 'wsemi/src/isenum.mjs'
+import iseint from 'wsemi/src/iseint.mjs'
 
 
-//內部模組(不匯出至套件進入點): 一般參數(座標、尺寸、半徑、點列)之讀取與檢測, 無效即拋固定詞彙之錯誤
+//內部模組(不匯出至套件進入點): 一般參數(座標、尺寸、半徑、點列、序號)之讀取與檢測, 無效即拋固定詞彙之錯誤
 //訊息格式為'invalid <參數名>: must be <說明>', 參數名與說明皆為程式常數, 不含輸入值(不回顯輸入)
 
 
@@ -182,6 +183,22 @@ function readNonNeg(v, name) {
 
 
 /**
+ * 讀取序號(內部用，getColor、getMarker、getLineStyle與getLineSetting共用)
+ *
+ * @param {Number|String} v 輸入值，須為非負整數(字串型數字可)
+ * @param {String} name 輸入參數名(程式常數)，用於錯誤訊息
+ * @returns {Number} 回傳數值(-0轉為0)
+ */
+function readIndex(v, name) {
+    if (iseint(v, { min: 0 }) !== true) {
+        fail(name, 'a non-negative integer')
+    }
+    let n = Number(v)
+    return n === 0 ? 0 : n
+}
+
+
+/**
  * 讀取點列[[x, y], ...](內部用)
  *
  * @param {Array} ps 輸入點列，須為陣列，各點同readPoint
@@ -219,4 +236,4 @@ function chkFinite(name, vs) {
 }
 
 
-export { readPoint, readSize, readNonNeg, readPoints, chkFinite, isArr, isTyped, isArrLike, at, lenOf, toNum }
+export { readPoint, readSize, readNonNeg, readIndex, readPoints, chkFinite, isArr, isTyped, isArrLike, at, lenOf, toNum }

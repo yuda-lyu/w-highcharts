@@ -1,3 +1,4 @@
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import { readPoints } from './_readPair.mjs'
 import { chkRenderer } from './_plotArea.mjs'
 import addLineByChart from './addLineByChart.mjs'
@@ -10,7 +11,7 @@ import addLineByChart from './addLineByChart.mjs'
  *
  * @param {Object} chart 輸入Highcharts圖物件
  * @param {Array} ps 輸入各點座標陣列，各點為{ x, y }物件或[x, y]陣列，單位為像素
- * @param {Object} [opt={}] 輸入設定物件，同addLineByChart
+ * @param {Object} [opt={}] 輸入設定物件，同addLineByChart，各鍵只讀一次，全部線段用同一份設定
  */
 function addPolylineByChart(chart, ps, opt = {}) {
 
@@ -19,10 +20,16 @@ function addPolylineByChart(chart, ps, opt = {}) {
 
     //pts
     let pts = readPoints(ps, 'ps')
+    if (pts.length < 2) {
+        return
+    }
+
+    //optLine, 各鍵只讀一次, 全部線段共用讀得之值(不因opt於繪製途中改變而前後線段樣式不一)
+    let optLine = getOptReader('w-highcharts addPolylineByChart', opt).rest()
 
     //addLineByChart
     for (let k = 1; k < pts.length; k++) {
-        addLineByChart(c, pts[k - 1], pts[k], opt)
+        addLineByChart(c, pts[k - 1], pts[k], optLine)
     }
 
 }

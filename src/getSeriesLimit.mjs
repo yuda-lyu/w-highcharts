@@ -42,12 +42,12 @@ function limOf(vs) {
  * 取得數列資料之x與y範圍
  *
  * 沒有有效值之數列不參與合併(不以0參與)，x與y各自合併；某軸全部數列皆無有效值才回0。有效值以isenum判定(有限數字或數字字串，不收無限大與'0x10')。
- * data元素為數字者，y為該值、x為pointStart+i*pointInterval(pointStart與pointInterval無效或未給時取Highcharts預設0與1)；
- * 物件或陣列元素未給x(undefined或null)者x同樣推算，給了x而無效者x不參與；缺值元素(null、undefined、非有限數字)之x亦依序推算；字串與布林元素不參與；
+ * data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInterval(pointStart與pointInterval無效或未給時取Highcharts預設0與1)；
+ * 物件或陣列元素未給x(undefined或null)者x同樣推算，給了x而無效者x不參與；缺值元素(null、undefined、非有限數字)之x亦依序推算；非數字之字串與布林元素不參與；
  * 陣列(含型別陣列)元素依Highcharts之點寫法：[y]單值者為y(x推算)，[name, y]首值為非數字字串者為名稱(x推算)，其餘為[x, y]；
  * 數列設有pointIntervalUnit者不推算x(其給定之有效x仍參與)
  *
- * @param {Array} ltseries 輸入數列陣列，各數列為含data(陣列或型別陣列)之物件，data之元素可為數字、[y]、[x, y]、[name, y]陣列或{ x, y }物件
+ * @param {Array} ltseries 輸入數列陣列，各數列為含data(陣列或型別陣列)之物件，data之元素可為數字、數字字串、[y]、[x, y]、[name, y]陣列或{ x, y }物件
  * @returns {Object} 回傳範圍物件，含xLimMin、xLimMax、yLimMin、yLimMax
  */
 function getSeriesLimit(ltseries) {

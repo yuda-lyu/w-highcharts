@@ -10,6 +10,7 @@ import addTextByChart from '../../src/addTextByChart.mjs'
 import getAxisLimitByChart from '../../src/getAxisLimitByChart.mjs'
 import getColor from '../../src/getColor.mjs'
 import getConvertLocByChart from '../../src/getConvertLocByChart.mjs'
+import getLineSetting from '../../src/getLineSetting.mjs'
 import renderTimeTick from '../../src/renderTimeTick.mjs'
 import { fakeChart } from './fakeChart.mjs'
 
@@ -36,6 +37,7 @@ let CALLS = {
     getAxisLimitByChart: (opt) => getAxisLimitByChart(fakeChart(), opt),
     getConvertLocByChart: (opt) => getConvertLocByChart(fakeChart(), opt),
     getColor: (opt) => getColor(0, opt),
+    getLineSetting: (opt) => getLineSetting(0, opt),
     renderTimeTick: (opt) => renderTimeTick({ value: 0, dateTimeLabelFormat: '%Y' }, opt),
 }
 
@@ -51,6 +53,7 @@ let GOODS = {
     getAxisLimitByChart: { indXAxis: 0, indYAxis: 0 },
     getConvertLocByChart: { cvLim: (lims) => lims },
     getColor: { listL: [0.5], listS: [0.5], opacity: 0.5, hueSliceNum: 3 },
+    getLineSetting: { listL: [0.5], listS: [0.5], opacity: 0.5, hueSliceNum: 3 },
     renderTimeTick: { format: '%Y', useRenderTimeFirstTickToDay: true },
 }
 
@@ -116,6 +119,7 @@ for (let [fn, key, bad] of TBL) {
     ALLBAD[fn] = { ...ALLBAD[fn], [key]: bad }
 }
 ALLBAD.addPolylineByChart = { ...ALLBAD.addLineByChart }
+ALLBAD.getLineSetting = { ...ALLBAD.getColor }
 ALLBAD.addRectTextByChart = { ...ALLBAD.addRectByChart, ...ALLBAD.addTextByChart }
 ALLBAD.addRectCenterTextByChart = { ...ALLBAD.addRectByChart, ...ALLBAD.addTextByChart }
 
@@ -157,6 +161,7 @@ let EARLY_ROWS = [
     ['addIndicatorTextByChart', 'chart', (opt) => addIndicatorTextByChart(null, [[0, 0]], [0, 0], [0, 0], 't', opt), { lineWidth: SECRET }],
     //getColor、renderTimeTick、getAxisLimitByChart、getConvertLocByChart之一般參數
     ['getColor', 'i', (opt) => getColor(-1, opt), { opacity: SECRET, hueSliceNum: SECRET }],
+    ['getLineSetting', 'i', (opt) => getLineSetting(-1, opt), { opacity: SECRET, hueSliceNum: SECRET }],
     ['renderTimeTick', 'v', (opt) => renderTimeTick(null, opt), { format: 5, useRenderTimeFirstTickToDay: SECRET }],
     ['getAxisLimitByChart', 'chart.xAxis', (opt) => getAxisLimitByChart(null, opt), { indXAxis: SECRET }],
     ['getAxisLimitByChart', 'chart.yAxis', (opt) => getAxisLimitByChart(fakeChart({ yAxis: [] }), opt), { indXAxis: SECRET }],

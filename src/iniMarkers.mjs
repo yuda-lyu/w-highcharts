@@ -1,14 +1,17 @@
 
+import { readProp } from './_plotArea.mjs'
 import getHighchart from './getHighchart.mjs'
 
 
 /**
  * 初始化Highcharts擴充標記
  *
- * @param {Object} Highcharts 輸入Highcharts全域物件
- * @returns {Object} 回傳標記物件
+ * 將擴充標記註冊至Highcharts之SVGRenderer.prototype.symbols，註冊後數列之marker.symbol即可使用getMarkers所列之標記名稱
+ *
+ * @param {Object} [Highcharts=window.Highcharts] 輸入Highcharts全域物件，有給則註冊至該物件，未給(undefined、null)則註冊至window.Highcharts；無可用之SVGRenderer即拋錯(固定詞彙，不含輸入值)，且給了而無效者不改用window.Highcharts
+ * @returns {Object} 回傳標記物件，即所註冊之SVGRenderer.prototype.symbols，鍵為標記名稱、值為產生路徑之函數，含Highcharts既有之標記
  */
-function iniMarkers() {
+function iniMarkers(Highcharts) {
     //客製化marker
 
     //1.找svg icon，例如material icon: https://fonts.google.com/icons?selected=Material+Icons:book
@@ -23,8 +26,16 @@ function iniMarkers() {
     //  return {貼入處}
     //}
 
-    //Highcharts
-    let Highcharts = getHighchart()
+    //Highcharts, 未給者取window.Highcharts
+    if (Highcharts === undefined || Highcharts === null) {
+        Highcharts = getHighchart()
+    }
+
+    //symbols, 標記註冊處, 先於任何註冊檢測
+    let symbols = readProp(readProp(readProp(Highcharts, 'SVGRenderer'), 'prototype'), 'symbols')
+    if (typeof symbols !== 'object' || symbols === null) {
+        throw new Error('invalid Highcharts: must have a valid SVGRenderer')
+    }
 
     Highcharts.SVGRenderer.prototype.symbols.heart = function (x, y, w, h) {
         return ['M', x + w / 2 - 0.00299999999999995 * w / 2 * 2, y + h / 2 - 0.29748 * h / 2 * 2, 'c', 0.04036 * w / 2 * 2, -0.09566 * h / 2 * 2, 0.13256 * w / 2 * 2, -0.1625 * h / 2 * 2, 0.2398 * w / 2 * 2, -0.1625 * h / 2 * 2, 'c', 0.14446 * w / 2 * 2, 0 * h / 2 * 2, 0.2485 * w / 2 * 2, 0.12358 * h / 2 * 2, 0.26158 * w / 2 * 2, 0.27086 * h / 2 * 2, 'c', 0 * w / 2 * 2, 0 * h / 2 * 2, 0.00706 * w / 2 * 2, 0.03656 * h / 2 * 2, -0.00848 * w / 2 * 2, 0.10238 * h / 2 * 2, 'c', -0.02116 * w / 2 * 2, 0.08964 * h / 2 * 2, -0.0709 * w / 2 * 2, 0.16928 * h / 2 * 2, -0.13796 * w / 2 * 2, 0.23006 * h / 2 * 2, 'L', x + w / 2 - 0.00299999999999995 * w / 2 * 2, y + h / 2 + 0.46 * h / 2 * 2, 'L', x + w / 2 - 0.35196 * w / 2 * 2, y + h / 2 + 0.1433 * h / 2 * 2, 'c', -0.06706 * w / 2 * 2, -0.06076 * h / 2 * 2, -0.1168 * w / 2 * 2, -0.14042 * h / 2 * 2, -0.13796 * w / 2 * 2, -0.23006 * h / 2 * 2, 'c', -0.01554 * w / 2 * 2, -0.06582 * h / 2 * 2, -0.00848 * w / 2 * 2, -0.10238 * h / 2 * 2, -0.00848 * w / 2 * 2, -0.10238 * h / 2 * 2, 'C', x + w / 2 - 0.48532 * w / 2 * 2, y + h / 2 - 0.33642 * h / 2 * 2, x + w / 2 - 0.38128 * w / 2 * 2, y + h / 2 - 0.46 * h / 2 * 2, x + w / 2 - 0.23682 * w / 2 * 2, y + h / 2 - 0.46 * h / 2 * 2, 'C', x + w / 2 - 0.12956 * w / 2 * 2, y + h / 2 - 0.46 * h / 2 * 2, x + w / 2 - 0.04336 * w / 2 * 2, y + h / 2 - 0.39314 * h / 2 * 2, x + w / 2 - 0.00299999999999995 * w / 2 * 2, y + h / 2 - 0.29748 * h / 2 * 2, 'z']
@@ -89,6 +100,8 @@ function iniMarkers() {
     //Highcharts.SVGRenderer.prototype.symbols.{標記名稱} = function (x, y, w, h) {
     //  return {貼入處}
     //}
+
+    return symbols
 }
 
 

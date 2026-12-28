@@ -47,6 +47,15 @@ describe('unit-genSerie', function() {
         assert.ok(seen.size >= 4, '鑑別前提: 各i取到多種標記設定')
     })
 
+    it('i只於markers模式必給: 該模式未給或無效時拋固定詞彙之錯誤; 其他模式不使用i, 未給或無效皆照常', function() {
+        for (let i of [undefined, null, -1, 1.5, 'abc']) {
+            assert.throws(() => genSerie('markers', 'n', data, i), (err) => err.message === 'invalid i: must be a non-negative integer', String(i))
+        }
+        for (let mode of ['line', 'line(grey)', 'marker', 'dot point', 'small point', 'marker point']) {
+            assert.deepStrictEqual(genSerie(mode, 'n', data, -1), genSerie(mode, 'n', data), mode)
+        }
+    })
+
     it('name與data原樣放入(同一參照), 不複製、不檢查', function() {
         let d = [{ x: 1, y: 2 }]
         for (let mode of ['line', 'line(grey)', 'marker', 'markers', 'dot point', 'small point', 'marker point']) {

@@ -40,7 +40,7 @@ function renderTimeTickCore(ms, c) {
  *
  * v.value不是有效之毫秒時間戳(非數字型別、NaN、無限大、超出Date可表示之範圍)時回傳空字串(刻度標籤留白)，不以目前時間或0渲染
  *
- * @param {Object} v 輸入Highcharts刻度標籤物件，需含value(毫秒時間戳)與dateTimeLabelFormat(預設模板字串)，非物件即拋錯(固定詞彙，不含輸入值)
+ * @param {Object} v 輸入Highcharts刻度標籤物件，需含value(毫秒時間戳)與dateTimeLabelFormat(預設模板字串)，isFirst(是否為首個刻度，由Highcharts給予之布林值)須恰為true才視為首個刻度，非物件即拋錯(固定詞彙，不含輸入值)
  * @param {Object} [opt={}] 輸入設定物件，只讀其自有屬性，非一般物件時全用預設
  * @param {String} [opt.format=''] 輸入模板字串，可用標記為%Y %m %d %H %M %S %L，須為非空字串，預設''，代表使用v.dateTimeLabelFormat；兩者皆非非空字串時(且不是改渲染首個刻度)拋錯(固定詞彙)
  * @param {Boolean} [opt.useRenderTimeFirstTickToDay=false] 輸入首個刻度是否改渲染為年與日期布林值，須為布林，預設false
@@ -68,8 +68,8 @@ function renderTimeTick(v, opt = {}) {
         return ''
     }
 
-    //首個刻度改渲染為年與日期, 讀取拋錯者視為非首個
-    if (useRenderTimeFirstTickToDay && readProp(v, 'isFirst')) {
+    //首個刻度改渲染為年與日期, isFirst須恰為true(Highcharts所給者為布林), 其他值與讀取拋錯者視為非首個
+    if (useRenderTimeFirstTickToDay && readProp(v, 'isFirst') === true) {
         let fmtDay = '%Y<br/>%m/%d'
         return renderTimeTickCore(ms, fmtDay)
     }

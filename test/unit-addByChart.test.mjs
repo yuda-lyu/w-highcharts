@@ -428,6 +428,61 @@ describe('unit-addByChart: 座標無效即拋錯且不畫到一半', function() 
         }
     })
 
+    it('addTextByChart: 加入群組後才拋錯(如text無法轉為字串)時, 移除已加入圖之群組並原樣向外拋該錯誤; 不拋錯者不移除', function() {
+        let err0 = new Error('boom')
+        let fail = () => {
+            throw err0
+        }
+        //於建立文字、設定css、設定attr、加入群組、設定群組屬性之各步驟拋錯
+        let el = { css: () => el, attr: () => el, add: () => el }
+        for (let [name, mk] of [
+            ['text', () => fail()],
+            ['css', () => ({ ...el, css: fail })],
+            ['attr', () => ({ ...el, css: () => ({ ...el, attr: fail }) })],
+            ['add', () => ({ ...el, css: () => ({ ...el, attr: () => ({ ...el, add: fail }) }) })],
+        ]) {
+            let c = fakeChart()
+            c.renderer.text = mk
+            assert.throws(() => addTextByChart(c, [1, 2], 't'), (err) => err === err0, name)
+            assert.deepStrictEqual(c.rec.map((r) => `${r.kind}.${r.op}`), ['g.new', 'g.add', 'g.attr', 'g.destroy'], name)
+        }
+        let c = fakeChart()
+        let g = c.renderer.g
+        c.renderer.g = () => {
+            let o = g()
+            o.attr = fail
+            return o
+        }
+        assert.throws(() => addTextByChart(c, [1, 2], 't'), (err) => err === err0)
+        assert.deepStrictEqual(c.rec.map((r) => `${r.kind}.${r.op}`), ['g.new', 'g.add', 'g.destroy'])
+        //對照: 不拋錯者不移除
+        let ok = fakeChart()
+        addTextByChart(ok, [1, 2], 't')
+        assert.ok(!ok.rec.some((r) => r.op === 'destroy'))
+    })
+
+    it('addTextByChart: 文字加入該次建立之群組(文字之位置由群組之transform決定), 群組直接加入圖', function() {
+        let c = fakeChart()
+        let made = {}
+        let parents = {}
+        for (let kind of ['g', 'text']) {
+            let f = c.renderer[kind]
+            c.renderer[kind] = (...a) => {
+                let o = f(...a)
+                o.add = (...b) => {
+                    parents[kind] = b
+                    return o
+                }
+                made[kind] = o
+                return o
+            }
+        }
+        addTextByChart(c, [1, 2], 't')
+        assert.strictEqual(parents.g.length, 0, '群組直接加入圖')
+        assert.strictEqual(parents.text.length, 1)
+        assert.ok(parents.text[0] === made.g, '文字須加入該群組')
+    })
+
 })
 
 
@@ -594,6 +649,18 @@ describe('unit-addByChart: 選項統一經getOptReader', function() {
             let a = attrOf(c, 'path', n)
             assert.strictEqual(a['stroke-dasharray'], '4,3')
             assert.strictEqual(a.zIndex, 7)
+        }
+    })
+
+    it('addIndicatorTextByChart: zIndex用於指向線、拉遠平移線、圓點、文字群組與文字之全部元素; 未給或無效者全部為undefined', function() {
+        for (let [v, z] of [[10, 10], [-1, -1], [0, 0], ['3', 3], [undefined, undefined], ['abc', undefined]]) {
+            let c = fakeChart()
+            addIndicatorTextByChart(c, [[0, 0], [1, 1]], [0, 0], [0, 0], 't', { zIndex: v })
+            let rs = c.rec.filter((r) => r.op === 'attr')
+            assert.deepStrictEqual(rs.map((r) => r.kind), ['path', 'path', 'path', 'circle', 'g', 'text'])
+            for (let r of rs) {
+                assert.strictEqual(r.args[0].zIndex, z, `${r.kind} ${String(v)}`)
+            }
         }
     })
 

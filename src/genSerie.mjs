@@ -9,7 +9,7 @@ import getLineSetting from './getLineSetting.mjs'
  * @param {String} displayDataMode 輸入顯示模式字串，可選'line'(藍色折線)、'line(grey)'(灰色折線)、'marker'(散點)、'markers'(依序號i取不同顏色與標記之散點)、'dot point'(小圓點)、'small point'(更小圓點)、'marker point'(空心標記點)
  * @param {String} name 輸入數列名稱
  * @param {Array} data 輸入數列資料
- * @param {Number} [i] 輸入序號，僅'markers'模式使用，須為非負整數(同getColor)
+ * @param {Number|String} [i] 輸入序號，僅'markers'模式使用且於該模式必給，須為非負整數(字串型數字可，同getColor)，未給或無效即拋錯(固定詞彙，不含輸入值)；其他模式不使用
  * @returns {Object} 回傳Highcharts數列設定物件
  */
 function genSerie(displayDataMode, name, data, i) {

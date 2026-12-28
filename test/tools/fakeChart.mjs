@@ -1,4 +1,4 @@
-//記錄用圖物件替身(取代真實Highcharts圖物件): renderer之g、text、rect、circle、path皆只記錄呼叫(new/attr/css/add), 不繪圖
+//記錄用圖物件替身(取代真實Highcharts圖物件): renderer之g、text、rect、circle、path皆只記錄呼叫(new/attr/css/add/destroy), 不繪圖
 //用法: let c = fakeChart(); addRectByChart(c, [1, 2], [3, 4]); c.rec 為呼叫記錄; enc(c.rec) 供與期望值比對
 
 
@@ -36,6 +36,9 @@ function fakeChart(cfg = {}) {
             add: (...a) => {
                 rec.push({ kind, op: 'add', args: [a.length] })
                 return o
+            },
+            destroy: () => {
+                rec.push({ kind, op: 'destroy', args: [] })
             },
         }
         return o

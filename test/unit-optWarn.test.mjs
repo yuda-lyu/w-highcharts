@@ -72,7 +72,7 @@ describe('unit-optWarn: opt無效值取預設, debug時以固定詞彙警告(釘
 
     it('一般參數無效之涵蓋: 每個含一般參數之函數至少一列(含chart、組合溢位、getColor、renderTimeTick、軸陣列)', function() {
         let fns = new Set(EARLY.map((r) => r[0]))
-        for (let fn of ['addCircleByChart', 'addLineByChart', 'addPolygonByChart', 'addPolylineByChart', 'addRectByChart', 'addTextByChart', 'addRectTextByChart', 'addRectCenterTextByChart', 'addIndicatorTextByChart', 'getColor', 'renderTimeTick', 'getAxisLimitByChart', 'getConvertLocByChart']) {
+        for (let fn of ['addCircleByChart', 'addLineByChart', 'addPolygonByChart', 'addPolylineByChart', 'addRectByChart', 'addTextByChart', 'addRectTextByChart', 'addRectCenterTextByChart', 'addIndicatorTextByChart', 'getColor', 'getLineSetting', 'renderTimeTick', 'getAxisLimitByChart', 'getConvertLocByChart']) {
             assert.ok(fns.has(fn), `EARLY缺${fn}`)
         }
         //chart無效(含不畫任何元素之addPolylineByChart(null, []))
