@@ -263,6 +263,177 @@ describe('unit-renderNoDataByChart', function() {
         }
     })
 
+    //spec(帳本R18): 同一圖同時只有一組提示框; 回傳{ remove }供移除, 圖已銷毀時不拋錯
+    describe('重複呼叫與移除', function() {
+
+        //mkLive, 記錄仍在圖上之元素(加入時列入, destroy時移出)與動作次序之圖物件; onDestroy可使元素之移除拋錯
+        let mkLive = (cfg = {}, onDestroy = () => {}) => {
+            let live = []
+            let ops = []
+            let mkEl = (kind) => {
+                let o = {
+                    kind,
+                    attr: () => o,
+                    css: () => o,
+                    add: (g) => {
+                        ops.push(`add ${kind}`)
+                        live.push({ o, g })
+                        return o
+                    },
+                    destroy: () => {
+                        ops.push(`destroy ${kind}`)
+                        onDestroy(kind)
+                        live = live.filter((v) => v.o !== o && v.g !== o) //移除群組者其內之文字隨之移除
+                    },
+                }
+                return o
+            }
+            class Ren {
+                make(kind) {
+                    return mkEl(kind)
+                }
+
+                rect() {
+                    return this.make('rect')
+                }
+
+                g() {
+                    return this.make('g')
+                }
+
+                text() {
+                    return this.make('text')
+                }
+            }
+            let chart = { ...fakeChart(), renderer: new Ren(), ...cfg }
+            return { chart, ops, kinds: () => live.map((v) => v.o.kind) }
+        }
+        let ONE = ['rect', 'g', 'text']
+        let ADD = ['add rect', 'add g', 'add text']
+        let DEL = ['destroy rect', 'destroy g']
+
+        it('同一圖重複呼叫(如於重繪時)者只留最後一組: 先移除前一次所加之元素再加', function() {
+            let { chart, ops, kinds } = mkLive()
+            renderNoDataByChart(chart)
+            assert.deepStrictEqual(ops, ADD)
+            renderNoDataByChart(chart)
+            assert.deepStrictEqual(ops, [...ADD, ...DEL, ...ADD])
+            for (let k = 0; k < 5; k++) {
+                renderNoDataByChart(chart)
+            }
+            assert.deepStrictEqual(kinds(), ONE)
+        })
+
+        it('重複呼叫時依當下之繪圖區重新定位', function() {
+            let c = fakeChart()
+            renderNoDataByChart(c)
+            c.plotWidth = 200
+            renderNoDataByChart(c)
+            assert.deepStrictEqual(newOf(c, 'rect', 0), [200, 150, 100, 40])
+            assert.deepStrictEqual(newOf(c, 'rect', 1), [100, 150, 100, 40])
+        })
+
+        it('回傳物件之remove移除該圖目前之提示框; 重複移除不動作; 移除後可再畫', function() {
+            let { chart, ops, kinds } = mkLive()
+            let r = renderNoDataByChart(chart)
+            assert.deepStrictEqual(Object.keys(r), ['remove'])
+            assert.strictEqual(r.remove(), undefined)
+            assert.deepStrictEqual(kinds(), [])
+            r.remove()
+            assert.deepStrictEqual(ops, [...ADD, ...DEL], '每個元素只移除一次')
+            renderNoDataByChart(chart)
+            assert.deepStrictEqual(kinds(), ONE)
+            r.remove()
+            assert.deepStrictEqual(kinds(), [], '先前取得者亦移除其後再次呼叫所畫之提示框')
+        })
+
+        it('各圖互不影響', function() {
+            let a = mkLive()
+            let b = mkLive()
+            let ra = renderNoDataByChart(a.chart)
+            renderNoDataByChart(b.chart)
+            renderNoDataByChart(a.chart)
+            assert.deepStrictEqual([a.kinds(), b.kinds()], [ONE, ONE])
+            ra.remove()
+            assert.deepStrictEqual([a.kinds(), b.kinds()], [[], ONE])
+        })
+
+        it('元素之移除拋錯(如圖已銷毀)者remove與再次呼叫皆不拋錯, 且其餘元素照移除', function() {
+            let boom = (kind) => {
+                if (kind === 'rect') {
+                    throw new Error('destroyed')
+                }
+            }
+            let a = mkLive({}, boom)
+            renderNoDataByChart(a.chart).remove()
+            assert.deepStrictEqual(a.ops, [...ADD, ...DEL])
+            assert.deepStrictEqual(a.kinds(), ['rect'], '前提: 矩形之移除確已拋錯')
+            let b = mkLive({}, boom)
+            renderNoDataByChart(b.chart)
+            renderNoDataByChart(b.chart)
+            assert.deepStrictEqual(b.ops, [...ADD, ...DEL, ...ADD])
+        })
+
+        it('圖銷毀後(各屬性已刪除)remove不拋錯; 於已銷毀之圖上再畫則同繪圖區無效而拋固定詞彙之錯誤', function() {
+            let { chart, kinds } = mkLive()
+            let r = renderNoDataByChart(chart)
+            for (let k of Object.keys(chart)) {
+                delete chart[k]
+            }
+            assert.throws(() => renderNoDataByChart(chart), { message: 'invalid chart: must have a valid plot area' })
+            r.remove()
+            assert.deepStrictEqual(kinds(), [])
+        })
+
+        it('再次呼叫時圖無效(繪圖區無效、renderer無效)者拋錯, 且不移除已有之提示框', function() {
+            for (let [key, v, msg] of [
+                ['plotWidth', NaN, 'invalid chart: must have a valid plot area'],
+                ['plotLeft', 1.79e308, 'invalid chart: must have a valid plot area'],
+                ['renderer', null, 'invalid chart: must have a valid renderer'],
+            ]) {
+                let { chart, kinds, ops } = mkLive()
+                renderNoDataByChart(chart)
+                chart[key] = v
+                if (key === 'plotLeft') {
+                    chart.plotWidth = 1.79e308
+                }
+                assert.throws(() => renderNoDataByChart(chart), { message: msg }, key)
+                assert.deepStrictEqual(kinds(), ONE, key)
+                assert.deepStrictEqual(ops, ADD, key)
+            }
+        })
+
+        it('繪製途中拋錯者原樣向外拋, 其已加入之元素於下次呼叫時移除', function() {
+            let { chart, kinds } = mkLive()
+            let e = new Error('text failed')
+            chart.renderer.text = () => {
+                throw e
+            }
+            assert.throws(() => renderNoDataByChart(chart), (err) => err === e)
+            assert.deepStrictEqual(kinds(), ['rect'])
+            delete chart.renderer.text
+            renderNoDataByChart(chart)
+            assert.deepStrictEqual(kinds(), ONE)
+        })
+
+        it('chart.renderer於一次呼叫中只讀一次; 繪圖區與renderer皆無效時先報繪圖區', function() {
+            let { chart, kinds } = mkLive()
+            let ren = chart.renderer
+            let n = 0
+            Object.defineProperty(chart, 'renderer', {
+                get() {
+                    n++
+                    return n === 1 ? ren : null
+                },
+            })
+            renderNoDataByChart(chart)
+            assert.strictEqual(n, 1)
+            assert.deepStrictEqual(kinds(), ONE)
+            assert.throws(() => renderNoDataByChart(fakeChart({ renderer: null, plotLeft: NaN })), { message: 'invalid chart: must have a valid plot area' })
+        })
+
+    })
+
     it('不輸出任何console訊息(含無效輸入、opt內之無效值)', function() {
         let logs = []
         let ori = {}

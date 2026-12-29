@@ -54,7 +54,7 @@ Highcharts圖表之預設設定、標記與圖上加註輔助函式庫
 | renderNoDataByChart | chart, [opt] | 於圖上繪製無有效資料之提示框(置於繪圖區中心) |
 | renderTimeTick | v, [opt], [opt.format], [opt.useRenderTimeFirstTickToDay] | 渲染Highcharts時間軸刻度標籤文字 |
 | setFontfamily | fontFamily | 設定圖上文字(addTextByChart等)使用之字型，存於window.Highcharts |
-| readAxisLimit | chart, [opt] | 取得圖之x與y軸範圍及各軸之兩界是否皆已定(內部用，不匯出至套件進入點；供getConvertLocByChart於單側軸界未定時拒絕換算) |
+| readAxisLimit | chart, [opt], [useRest] | 取得圖之x與y軸範圍及各軸之兩界是否皆已定(內部用，不匯出至套件進入點；供getConvertLocByChart於單側軸界未定時拒絕換算) |
 
 <!-- wpt:api:end -->
 
@@ -114,7 +114,52 @@ Add script for w-highcharts.
 </script>
 ```
 
+### 座標換算之時效
+`getConvertLocByChart` 回傳之 `lims` 與 `cvp` 依**呼叫當下**之軸範圍與繪圖區換算,不隨圖更新.下列情形之後須重新呼叫取得,沿用舊 `cvp` 會畫在錯誤位置而不拋錯:
+- 圖表縮放、改軸範圍(如 `setExtremes`)或改資料而使軸範圍改變.
+- 圖表改大小.
+- 呼叫時容器為隱藏(繪圖區寬高為 0),其後才顯示.
+
+### 無有效資料之提示框
+`renderNoDataByChart` 於同一圖只留一組提示框:再次呼叫時先移除前一次所加者,再依當下之繪圖區重畫,故可於 `chart.events.render` 內呼叫.資料恢復後以回傳物件之 `remove` 移除;已移除或圖已銷毀時呼叫 `remove` 不拋錯.
+```alias
+let nd = null
+let opt = wh.getDefOpt()
+opt.chart = {
+    events: {
+        render: function() {
+            let hasData = this.series.some((s) => s.points.length > 0)
+            if (!hasData) {
+                nd = wh.renderNoDataByChart(this)
+            }
+            else if (nd !== null) {
+                nd.remove()
+            }
+        },
+    },
+}
+opt.series = [wh.genSerie('line', '觀測值', [])]
+let chart = Highcharts.chart('chart', opt) //畫出提示框
+chart.series[0].setData([[0, 1], [1, 3]]) //移除提示框
+```
+
+### 文字設定之優先次序
+`addTextByChart`(及經其加入文字之 `addRectTextByChart`、`addRectCenterTextByChart`、`addIndicatorTextByChart`)之 `opt.style` 合併至文字之 css、`opt.attr` 合併至文字之屬性,兩者為較底層之設定,**與其他選項同時給時以 `style`、`attr` 為準**:
+- `style.fontSize`、`style.fontFamily` 優先於 `fontSize` 與 `setFontfamily` 所設之字型.
+- `attr['text-anchor']`、`attr.zIndex` 優先於 `textAlign`、`zIndex`;文字所在群組之層級仍為 `zIndex`.
+
 ## Breaking changes
+### 晚於 1.0.97 之版本
+未列於下表之有效輸入,其回傳值與繪圖結果不變.
+
+| 項目 | 改前 | 改後 | 使用端該怎麼改 |
+| --- | --- | --- | --- |
+| `renderNoDataByChart` 於同一圖重複呼叫 | 每次再加一組提示框(矩形與文字),前一次者留在圖上 | 同一圖只留一組:先移除前一次所加者,再依當下之繪圖區重畫 | 於 `chart.events.render` 內呼叫者不必改;為避免重複而自行記錄是否已畫者可移除該判斷 |
+| `renderNoDataByChart` 之回傳值 | `undefined` | 物件 `{ remove }`,`remove()` 移除該圖目前之提示框 | 不必改;資料恢復後要移除提示框者呼叫 `remove` |
+| `getConvertLocByChart` 之 `opt.cvLim` 為 async 函數(回傳 Promise)且其後拒絕 | 拋出固定詞彙之錯誤,另留下未處理之拒絕(Node 預設會結束行程) | 只拋出同一錯誤 | 不必改;`cvLim` 須為同步函數 |
+| `addIndicatorTextByChart` 之 `opt.zIndex` 為不可列舉之自有屬性 | 用於線與圓點,未用於文字 | 線、圓點與文字皆用 | 以一般物件給選項者不必改 |
+| 呼叫途中(如 `opt.funLog` 內)改變 `opt`、`listL`、`listS` 或標記註冊處 | `addIndicatorTextByChart` 之文字設定、`getConvertLocByChart` 之 `cvLim`、`getLineSetting` 之填滿色、`iniMarkers` 之註冊對象可能取到改變後者 | 一律用進入函數時讀得者 | 不必改 |
+
 ### 晚於 1.0.96 之版本
 未列於下表之有效輸入,其回傳值與繪圖結果不變.
 
@@ -125,7 +170,7 @@ Add script for w-highcharts.
 | `getMarker(i)`、`getLineStyle(i)` 之序號無效(負數、小數、非數字、未給、空字串、布林等) | 視值而異:拋原生 `TypeError`、回傳 `undefined`,或當成第 0 個 | 一律拋 `invalid i: must be a non-negative integer`,同 `getColor` | 改給非負整數(數字字串可) |
 | `addIndicatorTextByChart` 之 `opt.zIndex` | 用於線與文字,未用於圓點 | 線、圓點與文字皆用 | 不必改;圓點要另定層級者改以 `addCircleByChart` 自行加入 |
 | `getLineSetting(i, opt)` 之 `markerFacecolor` | 一律取預設色表之第 i 色,與線色不同色 | 取 `opt` 之 `listL`、`listS`、`hueSliceNum` 所定色表之第 i 色,與線色同色而透明度為 0.2 | 有給色表選項而要保留原填滿色者,自行以 `getColor(i, { opacity: 0.2 })` 取代;未給者結果不變 |
-| 線型 `'DashDot'`、`'LongDashDot'`、`'LongDashDotDot'`(`getStrokeDasharrayFromLineStyle`、`getStrokeFromLineStyle` 與各 `add*ByChart` 之 `opt.lineStyle`) | 畫成實線 | 畫成與 Highcharts 同名線型相同之虛線 | 要實線者改給 `'Solid'` |
+| 線型 `'DashDot'`、`'LongDashDot'`、`'LongDashDotDot'`(`getStrokeDasharrayFromLineStyle`、`getStrokeFromLineStyle` 與各 `add*ByChart` 之 `opt.lineStyle`) | 畫成實線 | 畫成虛線,樣式與 Highcharts 同名線型於線寬 1 時相同(不隨線寬放大;Highcharts 之虛線長度隨線寬放大,故 `addLineByChart` 以預設線寬 2 所畫者較 Highcharts 同名線型細密) | 要實線者改給 `'Solid'` |
 | `renderTimeTick` 之 `v.isFirst` | 任何真值(如 `'false'`、`1`)皆視為首個刻度 | 須恰為 `true` | 由 Highcharts 呼叫者不必改(其值為布林);自行組 `v` 者改給布林 |
 | `addPolylineByChart`、`addRectTextByChart`、`addRectCenterTextByChart`、`addIndicatorTextByChart`、`getConvertLocByChart`、`getLineSetting` 之 `opt` | 逐段或逐個元素重讀,呼叫途中改變者前後不一 | 每個鍵於一次呼叫中只讀一次,全部元素用同一份值;交給下層函數之鍵只含可列舉之自有屬性 | 以一般物件給選項者不必改;以 `Object.defineProperty` 給選項者加 `enumerable: true` |
 | `addTextByChart` 於加入群組後拋錯(如 `text` 為無法轉為字串之物件) | 圖上留下空群組 | 移除該群組後原樣向外拋出同一錯誤 | 不必改 |

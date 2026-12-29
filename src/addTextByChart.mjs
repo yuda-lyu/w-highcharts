@@ -17,8 +17,8 @@ import getFontfamily from './getFontfamily.mjs'
  * @param {Number} [opt.fontSize=11] 輸入字體大小(pt)數字，須為不小於6之數字，超出範圍用預設(不夾至6)，預設11
  * @param {String} [opt.textAlign='center'] 輸入文字對齊字串，可選'left'、'center'、'right'，其餘用預設，預設'center'(文字中點在點p上)
  * @param {Number} [opt.zIndex=undefined] 輸入層級數字，須為數字，預設undefined
- * @param {Object} [opt.style={}] 輸入合併至文字css之物件，須為非空物件，預設{}
- * @param {Object} [opt.attr={}] 輸入合併至文字attr之物件，須為非空物件，預設{}
+ * @param {Object} [opt.style={}] 輸入合併至文字css之物件，須為非空物件，與fontSize或setFontfamily所設字型同時給時以本物件為準(如style.fontSize)，預設{}
+ * @param {Object} [opt.attr={}] 輸入合併至文字attr之物件，須為非空物件，與textAlign或zIndex同時給時以本物件為準(如attr['text-anchor'])，惟文字所在群組之層級仍為zIndex，預設{}
  */
 function addTextByChart(chart, p, text, opt = {}) {
 

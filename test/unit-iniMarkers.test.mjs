@@ -84,6 +84,38 @@ describe('unit-iniMarkers', function() {
         }
     })
 
+    //spec(帳本R13): 檢測、註冊與回傳用同一次讀得之標記物件
+    it('SVGRenderer、prototype、symbols各只讀一次: 第2次起讀得他物、null或拋錯者, 全部標記仍註冊至第1次讀得之標記物件並回傳之', function() {
+        let names = Object.keys(iniMarkers(mkHc())).filter((v) => v !== 'circle')
+        assert.ok(names.length >= 19, `標記數: ${names.length}`)
+        let boom = () => {
+            throw new Error(SECRET)
+        }
+        for (let at of ['SVGRenderer', 'prototype', 'symbols']) {
+            for (let [kind, later] of [['他物', (o) => o], ['null', () => null], ['拋錯', boom]]) {
+                let n = { SVGRenderer: 0, prototype: 0, symbols: 0 }
+                let s1 = {}
+                let s2 = {}
+                //wrap, 以存取器提供key: 第1次回傳v1, 其後僅at所指之層回傳later(v2), 其餘層仍為v1
+                let wrap = (key, v1, v2) => Object.defineProperty({}, key, {
+                    get() {
+                        n[key]++
+                        return n[key] === 1 || key !== at ? v1 : later(v2)
+                    },
+                })
+                let pro = wrap('symbols', s1, s2)
+                let svg = wrap('prototype', pro, { symbols: s2 })
+                let hc = wrap('SVGRenderer', svg, { prototype: { symbols: s2 } })
+                let tag = `${at} ${kind}`
+                let r = iniMarkers(hc)
+                assert.deepEqual(n, { SVGRenderer: 1, prototype: 1, symbols: 1 }, tag)
+                assert.ok(r === s1, `${tag}: 回傳第1次讀得者`)
+                assert.deepEqual(Object.keys(s1), names, tag)
+                assert.deepEqual(Object.keys(s2), [], tag)
+            }
+        }
+    })
+
     it('傳入者無可用之標記物件時拋固定詞彙之錯誤, 不改用全域、不改動全域、不回顯輸入值', function() {
         let glb = mkHc()
         globalThis.window = { Highcharts: glb }

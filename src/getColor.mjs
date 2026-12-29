@@ -1,13 +1,6 @@
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import oc from 'wsemi/src/color.mjs'
-import isenum from 'wsemi/src/isenum.mjs'
-import { isArr, lenOf, at, readIndex } from './_readPair.mjs'
-
-
-//toUnit, 0~1之有限數字(含數字字串)轉為數值, 否則回傳null
-function toUnit(v) {
-    return isenum(v, { min: 0, max: 1 }) === true ? Number(v) : null
-}
+import { readIndex, readUnitList } from './_readPair.mjs'
 
 
 /**
@@ -35,21 +28,8 @@ function getColor(i, opt = {}) {
     let snap = {}
     let chkList = (key) => {
         return (v) => {
-            //長度只讀一次(防長度每次讀取回不同值之Proxy), 元素各讀一次
-            let len = isArr(v) ? lenOf(v) : -1
-            if (len <= 0) {
-                return false
-            }
-            let a = []
-            for (let j = 0; j < len; j++) {
-                let n = toUnit(at(v, j))
-                if (n === null) {
-                    return false
-                }
-                a.push(n)
-            }
-            snap[key] = a
-            return true
+            snap[key] = readUnitList(v)
+            return snap[key] !== null
         }
     }
 

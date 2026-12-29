@@ -1,4 +1,6 @@
 import assert from 'assert'
+import { spawnSync } from 'child_process'
+import { fileURLToPath } from 'url'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import getAxisLimitByChart from '../src/getAxisLimitByChart.mjs'
 import getConvertLocByChart from '../src/getConvertLocByChart.mjs'
@@ -105,6 +107,28 @@ describe('unit-getConvertLocByChart', function() {
             for (let cvLim of fs) {
                 assert.throws(() => getConvertLocByChart(chart, { cvLim }), (err) => err.message === MSG)
             }
+        })
+
+        //spec(帳本R4): 回傳Promise者拋固定詞彙之錯誤, 且該Promise其後拒絕時不留下未處理之拒絕(Node預設會使行程結束)
+        it('回傳Promise而其拒絕(當下或其後)者: 同步拋固定詞彙之錯誤, 不留下未處理之拒絕, 不呼叫一般thenable之then', function() {
+            let r = spawnSync(process.execPath, [fileURLToPath(new URL('./tools/cvLimRejectRunner.mjs', import.meta.url))], {
+                encoding: 'utf8',
+                windowsHide: true,
+                timeout: 60000,
+            })
+            assert.strictEqual(r.status, 0, r.stderr)
+            let { results, seen, thenCalls } = JSON.parse(r.stdout)
+            assert.deepStrictEqual(results, [
+                ['async', MSG, null],
+                ['later', MSG, null],
+                ['sub', MSG, null],
+                ['realm', MSG, null],
+                ['resolved', MSG, null],
+                ['withLims', null, { xLimMin: 1, xLimMax: 2, yLimMin: 3, yLimMax: 4 }],
+                ['thenable', MSG, null],
+            ])
+            assert.deepStrictEqual(seen, ['control'], '僅對照之拒絕未處理')
+            assert.strictEqual(thenCalls, 0)
         })
 
         it('已撤銷之函數Proxy被呼叫時拋錯(不再靜默略過)', function() {

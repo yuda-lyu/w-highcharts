@@ -92,6 +92,24 @@ function toNum(v) {
 }
 
 
+//readUnitList, 取非空且各元素皆為0~1有限數字(含數字字串)之陣列之副本(各元素轉為數值), 否則回傳null; 長度與各元素各只讀一次, 遇無效元素即停
+function readUnitList(v) {
+    let n = isArr(v) ? lenOf(v) : -1
+    if (n <= 0) {
+        return null
+    }
+    let out = []
+    for (let k = 0; k < n; k++) {
+        let x = at(v, k)
+        if (isenum(x, { min: 0, max: 1 }) !== true) {
+            return null
+        }
+        out.push(Number(x))
+    }
+    return out
+}
+
+
 //readOwn, 讀物件之一個自有屬性: 回傳{ has, v }, has為是否有此自有鍵(含值為undefined者), 讀取拋錯(已撤銷之Proxy、getter拋錯)時v為undefined
 //先以hasOwnProperty確認有無自有鍵(只確認、不取值), 有才以一般屬性讀取取值一次(故Proxy之get攔截與getter皆與一般讀取相同, 不取描述符之底層值)
 //無法確認有無自有鍵者(確認時拋錯)視為有該鍵而值未定, 不視為沒有該鍵(否則優先鍵之讀取失敗會被後備索引蓋過)
@@ -236,4 +254,4 @@ function chkFinite(name, vs) {
 }
 
 
-export { readPoint, readSize, readNonNeg, readIndex, readPoints, chkFinite, isArr, isTyped, isArrLike, at, lenOf, toNum }
+export { readPoint, readSize, readNonNeg, readIndex, readPoints, chkFinite, isArr, isTyped, isArrLike, at, lenOf, toNum, readUnitList }

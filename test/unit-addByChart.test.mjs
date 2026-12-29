@@ -664,6 +664,44 @@ describe('unit-addByChart: 選項統一經getOptReader', function() {
         }
     })
 
+    //spec(帳本R17): 全部元素皆帶同一zIndex, 不因該鍵是否可列舉而有一半未帶
+    it('addIndicatorTextByChart: 不可列舉之自有zIndex亦用於全部元素; 無效者全部為undefined', function() {
+        for (let [v, z] of [[5, 5], ['3', 3], [0, 0], ['abc', undefined]]) {
+            let c = fakeChart()
+            addIndicatorTextByChart(c, [[0, 0], [1, 1]], [0, 0], [0, 0], 't', Object.defineProperty({}, 'zIndex', { value: v }))
+            let rs = c.rec.filter((r) => r.op === 'attr')
+            assert.deepStrictEqual(rs.map((r) => [r.kind, r.args[0].zIndex]), ['path', 'path', 'path', 'circle', 'g', 'text'].map((k) => [k, z]), String(v))
+        }
+    })
+
+    it('addIndicatorTextByChart: zIndex或文字之選項讀取拋錯者該鍵用預設, 不拋錯, 其餘鍵照用', function() {
+        let run = (opt) => {
+            let c = fakeChart()
+            addIndicatorTextByChart(c, [[0, 0]], [0, 0], [0, 0], 't', opt)
+            return enc(c.rec)
+        }
+        let boom = (key, more) => Object.defineProperty({ ...more }, key, {
+            enumerable: true,
+            get() {
+                throw new Error('boom')
+            },
+        })
+        assert.deepStrictEqual(run(boom('zIndex', { fontSize: 20 })), run({ fontSize: 20 }))
+        assert.deepStrictEqual(run(boom('style', { zIndex: 5 })), run({ zIndex: 5 }))
+    })
+
+    //spec(JSDoc): style與attr合併於後, 與fontSize、textAlign、zIndex同時給時以style、attr為準
+    it('addTextByChart: style、attr與fontSize、textAlign、zIndex同時給時以style、attr為準; 群組之層級仍為zIndex', function() {
+        let c = fakeChart()
+        addTextByChart(c, [0, 0], 't', { fontSize: 20, textAlign: 'right', zIndex: 5, style: { fontSize: '8px', fontFamily: 'Arial' }, attr: { 'text-anchor': 'start', 'zIndex': 9 } })
+        let css = c.rec.find((r) => r.kind === 'text' && r.op === 'css').args[0]
+        assert.strictEqual(css.fontSize, '8px')
+        assert.strictEqual(css.fontFamily, 'Arial')
+        assert.strictEqual(attrOf(c, 'text')['text-anchor'], 'start')
+        assert.strictEqual(attrOf(c, 'text').zIndex, 9)
+        assert.strictEqual(attrOf(c, 'g').zIndex, 5)
+    })
+
     it('style與attr: 非空物件採用, 其餘用預設空物件', function() {
         let f = (o) => {
             let c = fakeChart(); addTextByChart(c, [0, 0], 't', o); return [c.rec.find((r) => r.kind === 'text' && r.op === 'css').args[0], attrOf(c, 'text')]

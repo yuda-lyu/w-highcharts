@@ -62,6 +62,12 @@ function addIndicatorTextByChart(chart, ps, rectShift, rectSize, text, opt = {})
     //rd
     let rd = getOptReader('w-highcharts addIndicatorTextByChart', opt)
 
+    //optText, 交給文字之設定, 先於其餘鍵取得(其後之警告回呼增刪、改寫opt者不影響); zIndex明確轉交, 使不可列舉之自有zIndex亦用於文字; 不以展開取得(讀取拋錯之鍵展開即拋錯)
+    let optText = rd.rest()
+    if (rd.status('zIndex') === 'given') {
+        optText.zIndex = rd.read('zIndex')
+    }
+
     //lineWidth
     let lineWidth = rd.num('lineWidth', 1, { min: 0 }, 'a non-negative number')
 
@@ -122,8 +128,8 @@ function addIndicatorTextByChart(chart, ps, rectShift, rectSize, text, opt = {})
     //addCircleByChart 拉遠平移圓點
     addCircleByChart(c, { x: ntx, y: nty }, circleSize, { edgeWidth: 0, faceColor: circleColor, zIndex })
 
-    //addTextByChart 文字, 以rd讀得之值轉交(不重讀opt)
-    addTextByChart(c, { x: tx, y: ty }, text, rd.rest())
+    //addTextByChart 文字
+    addTextByChart(c, { x: tx, y: ty }, text, optText)
 
 }
 

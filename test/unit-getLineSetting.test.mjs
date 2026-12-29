@@ -1,4 +1,5 @@
 import assert from 'assert/strict'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import getLineSetting from '../src/getLineSetting.mjs'
 import getColor from '../src/getColor.mjs'
 import getMarker from '../src/getMarker.mjs'
@@ -69,6 +70,77 @@ describe('unit-getLineSetting', function() {
         let ls = getLineSetting(1, opt)
         assert.deepEqual(n, { listL: 1, listS: 1, hueSliceNum: 1, opacity: 1, debug: 1, funLog: 1 })
         assert.deepEqual(ls, getLineSetting(1, { listL: [0.5], listS: [0.8], hueSliceNum: 12, opacity: 0.6 }))
+    })
+
+    //spec(帳本R16): 線色與填滿色取自同一色表, 色表陣列之長度與元素於一次呼叫中各只讀一次
+    it('listL、listS於警告回呼(funLog)中被就地改寫者, 線色與填滿色仍為呼叫當下色表之同一色', function() {
+        for (let key of ['listL', 'listS']) {
+            let called = 0
+            let list = [0.5]
+            let opt = {
+                [key]: list,
+                opacity: -1, //線色之讀取即觸發警告, 先於填滿色之計算
+                debug: true,
+                funLog() {
+                    called++
+                    list[0] = 0.9
+                },
+            }
+            getOptReader.resetWarned()
+            let ls = getLineSetting(1, opt)
+            assert.ok(called > 0, '前提: funLog須被呼叫')
+            assert.deepEqual(ls, getLineSetting(1, { [key]: [0.5] }), key)
+            assert.notDeepEqual(ls, getLineSetting(1, { [key]: [0.9] }), `鑑別前提: 改寫後之色表結果不同 ${key}`)
+        }
+    })
+
+    it('listL、listS之長度與各元素各只讀一次: 第2次起讀得他值者以第1次為準, 第1次讀得無效者整個用預設', function() {
+        //mkList, 長度與各元素第1次回傳vs1之值、其後回傳vs2之值之陣列, 並計讀取次數
+        let mkList = (vs1, vs2) => {
+            let n = {}
+            let list = new Proxy([], {
+                get(t, k) {
+                    n[k] = (n[k] || 0) + 1
+                    let vs = n[k] === 1 ? vs1 : vs2
+                    return k === 'length' ? vs.length : vs[k]
+                },
+            })
+            return { list, n }
+        }
+        for (let key of ['listL', 'listS']) {
+            let a = mkList(['0.5', 0.3], [0.9, 0.8, 0.7])
+            assert.deepEqual(getLineSetting(6, { [key]: a.list }), getLineSetting(6, { [key]: [0.5, 0.3] }), key)
+            assert.deepEqual(a.n, { length: 1, 0: 1, 1: 1 }, key)
+            let b = mkList([0.5, 'x', 0.3], [0.9, 0.8, 0.7])
+            assert.deepEqual(getLineSetting(6, { [key]: b.list }), getLineSetting(6), `${key}: 第1次讀得無效`)
+            assert.deepEqual(b.n, { length: 1, 0: 1, 1: 1 }, `${key}: 遇無效元素即停`)
+        }
+    })
+
+    it('listL、listS無效(空陣列、含無效元素、讀取元素拋錯、非陣列)時線色與填滿色皆用預設, 且各警告一則', function() {
+        let boom = Object.defineProperty([0.5], '0', {
+            get() {
+                throw new Error('boom')
+            },
+        })
+        for (let key of ['listL', 'listS']) {
+            for (let v of [[], ['x'], [0.5, 2], boom, 'abc', { 0: 0.5, length: 1 }]) {
+                let msgs = []
+                getOptReader.resetWarned()
+                let ls = getLineSetting(1, { [key]: v, debug: true, funLog: (msg) => msgs.push(msg) })
+                assert.deepEqual(ls, getLineSetting(1), key)
+                assert.equal(msgs.length, 1, key)
+                assert.ok(msgs[0].includes(`invalid opt.${key}:`), msgs[0])
+            }
+        }
+    })
+
+    it('不可列舉之自有listL、listS不轉交(線色與填滿色皆用預設色表), 可列舉者採用(對照)', function() {
+        for (let key of ['listL', 'listS']) {
+            let mk = (enumerable) => Object.defineProperty({}, key, { value: [0.45], enumerable })
+            assert.deepEqual(getLineSetting(1, mk(false)), getLineSetting(1), key)
+            assert.notDeepEqual(getLineSetting(1, mk(true)), getLineSetting(1), key)
+        }
     })
 
     it('opt非一般物件(陣列、字串、類別實例、Map、null)時線色與填滿色皆用預設色表', function() {
