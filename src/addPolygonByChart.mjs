@@ -7,6 +7,7 @@ import { chkRenderer } from './_plotArea.mjs'
 /**
  * 於圖上加入多邊形
  *
+ * 頂點為3個以上而首尾兩點不同者自動閉合(邊線含末點至首點之一段)；首尾兩點相同者依所給之點畫出；
  * 座標為一般參數，無效即拋錯(固定詞彙，不含輸入值)，各點先全部檢測過才畫，拋錯時不畫出任何元素
  *
  * @param {Object} chart 輸入Highcharts圖物件
@@ -46,6 +47,13 @@ function addPolygonByChart(chart, ps, opt = {}) {
         p.push(k === 0 ? 'M' : 'L')
         p.push(pts[k][0])
         p.push(pts[k][1])
+    }
+
+    //閉合, 頂點3個以上而首尾不同者, 使邊線含末點至首點之一段
+    let pa = pts[0]
+    let pz = pts[pts.length - 1]
+    if (pts.length >= 3 && (pa[0] !== pz[0] || pa[1] !== pz[1])) {
+        p.push('Z')
     }
 
     //line

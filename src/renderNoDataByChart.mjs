@@ -57,16 +57,28 @@ function renderNoDataByChart(chart, opt = {}) {
         els.push(el)
         return el
     }
+    let g = null
     let c = {
         renderer: {
             rect: (...args) => keep(ren.rect(...args)),
-            g: (...args) => keep(ren.g(...args)),
+            g: (...args) => {
+                g = keep(ren.g(...args))
+                return g
+            },
             text: (...args) => ren.text(...args),
         },
     }
 
-    //addRectCenterTextByChart
-    addRectCenterTextByChart(c, p, rectSize, `<tspan x="0" dy="-0.1rem">無有效資料</tspan><tspan x="0" dy="1.0rem" style="font-size:10pt;">No data</tspan>`, { edgeColor: '#f26', faceColor: '#fff', zIndex: 10 })
+    //addRectCenterTextByChart, 取得文字群組後才拋錯者, 該群組已由addTextByChart移除, 自紀錄剔除使其只銷毀一次
+    try {
+        addRectCenterTextByChart(c, p, rectSize, `<tspan x="0" dy="-0.1rem">無有效資料</tspan><tspan x="0" dy="1.0rem" style="font-size:10pt;">No data</tspan>`, { edgeColor: '#f26', faceColor: '#fff', zIndex: 10 })
+    }
+    catch (err) {
+        if (g !== null) {
+            els.splice(els.indexOf(g), 1)
+        }
+        throw err
+    }
 
     return {
         remove: () => {

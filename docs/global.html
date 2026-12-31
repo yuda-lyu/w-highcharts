@@ -1744,13 +1744,14 @@
     
     <dt class="tag-description">Description:</dt>
     <dd class="tag-description"><ul class="dummy"><li><p>於圖上加入多邊形</p>
-<p>座標為一般參數，無效即拋錯(固定詞彙，不含輸入值)，各點先全部檢測過才畫，拋錯時不畫出任何元素</p></li></ul></dd>
+<p>頂點為3個以上而首尾兩點不同者自動閉合(邊線含末點至首點之一段)；首尾兩點相同者依所給之點畫出；
+座標為一般參數，無效即拋錯(固定詞彙，不含輸入值)，各點先全部檢測過才畫，拋錯時不畫出任何元素</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="addPolygonByChart.mjs.html">addPolygonByChart.mjs</a>, <a href="addPolygonByChart.mjs.html#line20">line 20</a>
+        <a href="addPolygonByChart.mjs.html">addPolygonByChart.mjs</a>, <a href="addPolygonByChart.mjs.html#line21">line 21</a>
     </li></ul></dd>
     
 
@@ -3998,7 +3999,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line248">line 248</a>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line270">line 270</a>
     </li></ul></dd>
     
 
@@ -4429,7 +4430,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getAxisLimitByChart.mjs.html">getAxisLimitByChart.mjs</a>, <a href="getAxisLimitByChart.mjs.html#line90">line 90</a>
+        <a href="getAxisLimitByChart.mjs.html">getAxisLimitByChart.mjs</a>, <a href="getAxisLimitByChart.mjs.html#line92">line 92</a>
     </li></ul></dd>
     
 
@@ -4754,7 +4755,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getColor.mjs.html">getColor.mjs</a>, <a href="getColor.mjs.html#line19">line 19</a>
+        <a href="getColor.mjs.html">getColor.mjs</a>, <a href="getColor.mjs.html#line24">line 24</a>
     </li></ul></dd>
     
 
@@ -5156,7 +5157,9 @@
     
     <dt class="tag-description">Description:</dt>
     <dd class="tag-description"><ul class="dummy"><li><p>取得座標換算函數(由資料座標換算為圖上像素座標)與軸範圍</p>
-<p>回傳之lims為(經cvLim轉換後之)軸範圍；軸沒有範圍(範圍為0或非有限數字，或有任一界未定，如無資料之空圖)時，換算(cvp)會拋錯而不回傳NaN或無限大，呼叫端可先檢視lims再決定是否換算；
+<p>換算取各軸於呼叫當下兩界之像素(axis.toPixels)再內插，故反向軸、對數軸、多窗格與長條圖兩側留白皆對應到軸實際之位置；下列情形改以整個繪圖區線性換算：inverted或polar之圖、invXY為true、軸沒有toPixels；
+斷軸(breaks)與Highstock之ordinal軸不是線性，兩界之間之位置與Highcharts不同；
+回傳之lims為(經cvLim轉換後之)軸範圍；軸沒有範圍(範圍為0或非有限數字，或有任一界未定，如無資料之空圖)時，換算(cvp)會拋錯而不回傳NaN或無限大，呼叫端可先檢視lims再決定是否換算；
 未定之界於lims中為0，換算時不以0代替(除非cvLim回傳了有效之界)；換算結果非有限數字(如範圍極小或繪圖區極大而溢位)時亦拋錯；
 取得lims與cvp之函數本身不因軸沒有範圍或繪圖區無效而拋錯，換算時才檢測；
 lims與cvp皆依呼叫當下之軸範圍與繪圖區，不隨圖更新：圖表縮放、改軸範圍、改大小之後，或呼叫時容器為隱藏(繪圖區寬高為0)而其後才顯示者，須重新呼叫本函數取得，沿用舊者會算出更新前之位置而不拋錯</p></li></ul></dd>
@@ -5165,7 +5168,7 @@ lims與cvp皆依呼叫當下之軸範圍與繪圖區，不隨圖更新：圖表�
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getConvertLocByChart.mjs.html">getConvertLocByChart.mjs</a>, <a href="getConvertLocByChart.mjs.html#line61">line 61</a>
+        <a href="getConvertLocByChart.mjs.html">getConvertLocByChart.mjs</a>, <a href="getConvertLocByChart.mjs.html#line100">line 100</a>
     </li></ul></dd>
     
 
@@ -5453,7 +5456,7 @@ lims與cvp皆依呼叫當下之軸範圍與繪圖區，不隨圖更新：圖表�
                 </td>
             
 
-            <td class="description last"><p>輸入轉換軸範圍函數，格式為(lims)=&gt;({ xLimMin, xLimMax, yLimMin, yLimMax })，須回傳含四個有限數字(字串型數字可)之物件，否則拋錯(固定詞彙；含async函數等回傳Promise者，該Promise之拒絕不另外拋出)，函數自身拋出之錯誤原樣向外拋，非函數者略過，預設null</p></td>
+            <td class="description last"><p>輸入轉換軸範圍函數，格式為(lims)=&gt;({ xLimMin, xLimMax, yLimMin, yLimMax })，須回傳含四個有限數字(字串型數字可)之物件，否則拋錯(固定詞彙；含async函數等回傳Promise者，該Promise之拒絕不另外拋出)，函數自身拋出之錯誤原樣向外拋，非函數者略過，預設null；所給之界取代軸之界，即xLimMin、xLimMax對應到該軸兩界之像素(yLim同)；對數軸之lims與所給之界皆為取log10後之值，cvp之p仍給原值</p></td>
         </tr>
 
     
@@ -5486,7 +5489,7 @@ lims與cvp皆依呼叫當下之軸範圍與繪圖區，不隨圖更新：圖表�
 
         
 <div class="param-desc">
-    <p>回傳物件，含lims(軸範圍物件)與cvp(座標換算函數)；cvp(p, invXY)之p為[x, y]點或點陣列，invXY須為布林true才互換x與y，換算結果為[像素x, 像素y]或其陣列；p之座標須為有限數字(字串型數字可)，無效即拋錯(固定詞彙，不含輸入值)</p>
+    <p>回傳物件，含lims(軸範圍物件)與cvp(座標換算函數)；cvp(p, invXY)之p為[x, y]點或點陣列，空陣列代表沒有任何點而回傳[]，invXY須為布林true才互換x與y，換算結果為[像素x, 像素y]或其陣列；p之座標須為有限數字(字串型數字可)，無效即拋錯(固定詞彙，不含輸入值)</p>
 </div>
 
 
@@ -7158,16 +7161,18 @@ lims與cvp皆依呼叫當下之軸範圍與繪圖區，不隨圖更新：圖表�
     <dt class="tag-description">Description:</dt>
     <dd class="tag-description"><ul class="dummy"><li><p>取得數列資料之x與y範圍</p>
 <p>沒有有效值之數列不參與合併(不以0參與)，x與y各自合併；某軸全部數列皆無有效值才回0。有效值以isenum判定(有限數字或數字字串，不收無限大與'0x10')。
-data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInterval(pointStart與pointInterval無效或未給時取Highcharts預設0與1)；
+data元素為數字或數字字串者，y為該值、x為pointStart+n*pointInterval，n為該元素之前未給x之元素個數(同Highcharts，不參與者亦計；pointStart與pointInterval無效或未給時取Highcharts預設0與1)；
 物件或陣列元素未給x(undefined或null)者x同樣推算，給了x而無效者x不參與；缺值元素(null、undefined、非有限數字)之x亦依序推算；非數字之字串與布林元素不參與；
 陣列(含型別陣列)元素依Highcharts之點寫法：[y]單值者為y(x推算)，[name, y]首值為非數字字串者為名稱(x推算)，其餘為[x, y]；
-數列設有pointIntervalUnit者不推算x(其給定之有效x仍參與)</p></li></ul></dd>
+數列之relativeXValue為真者，給定之x為相對值，換算同Highcharts：pointStart+(n+x)*pointInterval，未給x者不變；
+數列設有pointIntervalUnit者不推算x(其給定之有效x仍參與，惟relativeXValue為真者之x須依曆法換算，不參與)；
+不支援數列之keys(陣列元素一律依上述點寫法讀取)；visible為false之數列照計，要排除者由使用端先濾除</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="getSeriesLimit.mjs.html">getSeriesLimit.mjs</a>, <a href="getSeriesLimit.mjs.html#line53">line 53</a>
+        <a href="getSeriesLimit.mjs.html">getSeriesLimit.mjs</a>, <a href="getSeriesLimit.mjs.html#line55">line 55</a>
     </li></ul></dd>
     
 
@@ -7809,7 +7814,7 @@ data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInter
 
     
 
-    <h4 class="name" id="readAxisLimit"><span class="type-signature"></span>readAxisLimit<span class="signature">(chart, opt<span class="signature-attributes">opt</span>, useRest<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+    <h4 class="name" id="readAxisLimit"><span class="type-signature"></span>readAxisLimit<span class="signature">(chart, opt<span class="signature-attributes">opt</span>, keys<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Object}</span></h4>
 
     
 
@@ -7977,13 +7982,13 @@ data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInter
 
         <tr>
             
-                <td class="name"><code>useRest</code></td>
+                <td class="name"><code>keys</code></td>
             
 
             <td class="type">
             
                 
-<span class="param-type">Boolean</span>
+<span class="param-type">Array</span>
 
 
 
@@ -8005,12 +8010,12 @@ data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInter
             
                 <td class="default">
                 
-                    <code>false</code>
+                    <code>[]</code>
                 
                 </td>
             
 
-            <td class="description last"><p>輸入是否取得optRest布林值，未取者不讀indXAxis、indYAxis、debug與funLog以外之鍵，預設false</p></td>
+            <td class="description last"><p>輸入另供呼叫端使用之鍵名陣列(程式常數)，預設[]代表不取</p></td>
         </tr>
 
     
@@ -8036,7 +8041,7 @@ data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInter
 
         
 <div class="param-desc">
-    <p>回傳{ lims, xOk, yOk, optRest }，lims為含xLimMin、xLimMax、yLimMin、yLimMax之範圍物件，xOk與yOk為該軸之兩界是否皆為有限數字，optRest為opt各鍵已讀得之值之物件(供呼叫端取其餘選項而不重讀opt；先於任何警告取得，故不受警告回呼增刪、改寫opt影響)，useRest非true時為null</p>
+    <p>回傳{ lims, xOk, yOk, ax, ay, optNext }，lims為含xLimMin、xLimMax、yLimMin、yLimMax之範圍物件，xOk與yOk為該軸之兩界是否皆為有限數字，ax與ay為所取之軸，optNext為keys各鍵已讀得之值之物件(含不可列舉者；供呼叫端取用而不重讀opt；先於任何警告取得，故不受警告回呼增刪、改寫opt影響)</p>
 </div>
 
 
@@ -8079,7 +8084,7 @@ data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInter
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line210">line 210</a>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line236">line 236</a>
     </li></ul></dd>
     
 
@@ -8264,7 +8269,7 @@ data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInter
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line194">line 194</a>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line224">line 224</a>
     </li></ul></dd>
     
 
@@ -8449,7 +8454,7 @@ data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInter
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line170">line 170</a>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line200">line 200</a>
     </li></ul></dd>
     
 
@@ -8634,7 +8639,7 @@ data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInter
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line226">line 226</a>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line248">line 248</a>
     </li></ul></dd>
     
 
@@ -8816,7 +8821,7 @@ data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInter
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line182">line 182</a>
+        <a href="-_readPair.mjs.html">_readPair.mjs</a>, <a href="-_readPair.mjs.html#line212">line 212</a>
     </li></ul></dd>
     
 
@@ -9219,7 +9224,7 @@ data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInter
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="renderTimeTick.mjs.html">renderTimeTick.mjs</a>, <a href="renderTimeTick.mjs.html#line49">line 49</a>
+        <a href="renderTimeTick.mjs.html">renderTimeTick.mjs</a>, <a href="renderTimeTick.mjs.html#line50">line 50</a>
     </li></ul></dd>
     
 
@@ -9677,7 +9682,7 @@ data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInter
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 29 2026 13:45:08 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Thu Dec 31 2026 10:39:16 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

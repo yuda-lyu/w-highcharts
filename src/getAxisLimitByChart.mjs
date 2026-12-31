@@ -30,10 +30,10 @@ function getLim(axis, key) {
  *
  * @param {Object} chart 輸入Highcharts圖物件，須有非空之xAxis與yAxis陣列，否則拋錯
  * @param {Object} [opt={}] 輸入設定物件，同getAxisLimitByChart
- * @param {Boolean} [useRest=false] 輸入是否取得optRest布林值，未取者不讀indXAxis、indYAxis、debug與funLog以外之鍵，預設false
- * @returns {Object} 回傳{ lims, xOk, yOk, optRest }，lims為含xLimMin、xLimMax、yLimMin、yLimMax之範圍物件，xOk與yOk為該軸之兩界是否皆為有限數字，optRest為opt各鍵已讀得之值之物件(供呼叫端取其餘選項而不重讀opt；先於任何警告取得，故不受警告回呼增刪、改寫opt影響)，useRest非true時為null
+ * @param {Array} [keys=[]] 輸入另供呼叫端使用之鍵名陣列(程式常數)，預設[]代表不取
+ * @returns {Object} 回傳{ lims, xOk, yOk, ax, ay, optNext }，lims為含xLimMin、xLimMax、yLimMin、yLimMax之範圍物件，xOk與yOk為該軸之兩界是否皆為有限數字，ax與ay為所取之軸，optNext為keys各鍵已讀得之值之物件(含不可列舉者；供呼叫端取用而不重讀opt；先於任何警告取得，故不受警告回呼增刪、改寫opt影響)
  */
-function readAxisLimit(chart, opt = {}, useRest = false) {
+function readAxisLimit(chart, opt = {}, keys = []) {
 
     //xAxis, yAxis
     let { axes: xAxis, n: nx } = getAxes(chart, 'xAxis')
@@ -42,8 +42,8 @@ function readAxisLimit(chart, opt = {}, useRest = false) {
     //rd
     let rd = getOptReader('w-highcharts getAxisLimitByChart', opt)
 
-    //optRest, 先於其餘鍵取得
-    let optRest = useRest === true ? rd.rest() : null
+    //optNext, 先於其餘鍵取得
+    let optNext = rd.pick(keys)
 
     //indXAxis
     let indXAxis = rd.int('indXAxis', 0, { min: 0, max: nx - 1 }, 'an integer from 0 to the number of x axes minus 1')
@@ -70,7 +70,9 @@ function readAxisLimit(chart, opt = {}, useRest = false) {
         },
         xOk: xmin.ok && xmax.ok,
         yOk: ymin.ok && ymax.ok,
-        optRest,
+        ax,
+        ay,
+        optNext,
     }
 }
 

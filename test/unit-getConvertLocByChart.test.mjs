@@ -222,6 +222,150 @@ describe('unit-getConvertLocByChart', function() {
 
     })
 
+    //spec(帳本R8): 空陣列代表沒有任何點, 回傳空陣列, 不論軸有無範圍、繪圖區是否有效
+    it('cvp: 空陣列(含空之型別陣列)回傳[]; 圖沒有範圍或繪圖區無效時亦同, 有點者仍拋錯', function() {
+        for (let c of [chart, mk({ xAxis: [{}], yAxis: [{}] }), mk({ plotWidth: NaN })]) {
+            let { cvp } = getConvertLocByChart(c)
+            for (let p of [[], new Float64Array(0)]) {
+                assert.deepStrictEqual(cvp(p), [])
+                assert.deepStrictEqual(cvp(p, true), [])
+            }
+        }
+        assert.throws(() => getConvertLocByChart(mk({ xAxis: [{}] })).cvp([1, 1]), { message: 'the x axis has no range' })
+        assert.throws(() => getConvertLocByChart(chart).cvp([[]]), { message: 'invalid p[0][0]: must be a valid number' })
+    })
+
+    //spec(帳本R8): 換算對應到軸於呼叫當下兩界之像素(axis.toPixels), 不是整個繪圖區
+    describe('cvp: 依軸實際之位置換算', function() {
+
+        //Ax, 仿Highcharts之軸: pos與len為軸之起點與長度, pad為兩側留白(長條圖), log為對數軸(min、max為log10後之值)
+        class Ax {
+            constructor(o) {
+                Object.assign(this, { min: 0, max: 10, pos: 50, len: 400, horiz: true, reversed: false, pad: 0 }, o)
+                if (o.log) {
+                    this.logarithmic = {}
+                }
+            }
+
+            toPixels(v) {
+                let r = ((this.log ? Math.log10(v) : v) - this.min) / (this.max - this.min)
+                let off = this.pad + r * (this.len - 2 * this.pad)
+                return this.horiz !== this.reversed ? this.pos + off : this.pos + this.len - off
+            }
+        }
+        let X = (o = {}) => new Ax(o)
+        let Y = (o = {}) => new Ax({ pos: 20, len: 300, horiz: false, ...o })
+        let mkc = (x, y, o = {}) => mk({ plotLeft: 50, plotTop: 20, plotWidth: 400, plotHeight: 300, xAxis: [x], yAxis: [y], ...o })
+        let near = (a, b, msg) => {
+            assert.strictEqual(a.length, b.length, msg)
+            a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${msg}: ${v} 應為 ${b[i]}`))
+        }
+
+        //期望值皆為手算: x軸像素50~450, y軸像素320(下)~20(上)
+        let ROWS = [
+            ['一般', X(), Y(), [[[0, 0], [50, 320]], [[5, 2], [250, 260]], [[10, 10], [450, 20]], [[-1, 11], [10, -10]]]],
+            ['y軸反向', X(), Y({ reversed: true }), [[[0, 0], [50, 20]], [[5, 2], [250, 80]]]],
+            ['x軸反向', X({ reversed: true }), Y(), [[[0, 0], [450, 320]], [[2, 2], [370, 260]]]],
+            ['y軸對數(1~100)', X(), Y({ log: true, max: 2 }), [[[5, 1], [250, 320]], [[5, 10], [250, 170]], [[5, 100], [250, 20]]]],
+            ['x軸對數且反向(1~10000)', X({ log: true, max: 4, reversed: true }), Y(), [[[100, 5], [250, 170]], [[1, 0], [450, 320]]]],
+            ['長條圖兩側留白40', X({ max: 4, pad: 40 }), Y(), [[[0, 0], [90, 320]], [[1, 0], [170, 320]], [[4, 0], [410, 320]]]],
+            ['下窗格', X(), Y({ pos: 170, len: 150 }), [[[5, 0], [250, 320]], [[5, 10], [250, 170]]]],
+            ['上窗格', X(), Y({ len: 120 }), [[[5, 0], [250, 140]], [[5, 10], [250, 20]]]],
+        ]
+        for (let [name, x, y, ps] of ROWS) {
+            it(`${name}; cvLim原樣回傳軸範圍者結果相同`, function() {
+                let c = mkc(x, y)
+                let a = getConvertLocByChart(c).cvp
+                let b = getConvertLocByChart(c, { cvLim: (lims) => ({ ...lims }) }).cvp
+                for (let [p, r] of ps) {
+                    near(a(p), r, JSON.stringify(p))
+                    near(b(p), r, `cvLim ${JSON.stringify(p)}`)
+                }
+                near(a(ps.map((v) => v[0])).flat(), ps.map((v) => v[1]).flat(), '點陣列')
+            })
+        }
+
+        it('各軸各自換算: 只有一軸有toPixels者, 另一軸以整個繪圖區換算', function() {
+            near(getConvertLocByChart(mkc(X({ reversed: true }), { min: 0, max: 10 })).cvp([2, 2]), [370, 260], 'x')
+            near(getConvertLocByChart(mkc({ min: 0, max: 10 }, Y({ reversed: true }))).cvp([2, 2]), [130, 80], 'y')
+            near(getConvertLocByChart(mkc(X(), { min: 0, max: 2, logarithmic: {}, reversed: true })).cvp([5, 1]), [250, 170], '沒有toPixels者不理會對數與反向')
+        })
+
+        it('cvLim所給之界取代軸之界: 對應到該軸兩界之像素; 對數軸所給者為log10後之值', function() {
+            let lim = (o) => ({ cvLim: (lims) => ({ ...lims, ...o }) })
+            near(getConvertLocByChart(mkc(X({ max: 4, pad: 40 }), Y()), lim({ xLimMin: 100, xLimMax: 200 })).cvp([[100, 0], [150, 0], [200, 0]]).flat(), [90, 320, 250, 320, 410, 320], '留白')
+            near(getConvertLocByChart(mkc(X(), Y({ reversed: true, pos: 170, len: 150 })), lim({ yLimMax: 100 })).cvp([[0, 0], [0, 100]]).flat(), [50, 170, 50, 320], '反向之窗格')
+            near(getConvertLocByChart(mkc(X(), Y({ log: true, max: 2 })), lim({ yLimMax: 3 })).cvp([[0, 1000], [0, 1]]).flat(), [50, 20, 50, 320], '對數')
+        })
+
+        it('軸之界未定或兩界相同而由cvLim給界者, 對應到軸之位置與長度(含方向)', function() {
+            let cvLim = () => ({ xLimMin: 0, xLimMax: 10, yLimMin: 0, yLimMax: 10 })
+            for (let o of [{ min: undefined, max: undefined }, { min: 5, max: 5 }, { min: undefined }]) {
+                near(getConvertLocByChart(mkc(X({ ...o, pos: 60, len: 100 }), Y({ ...o, pos: 170, len: 150 })), { cvLim }).cvp([2, 2]), [80, 290], '正向')
+                near(getConvertLocByChart(mkc(X({ ...o, pos: 60, len: 100, reversed: true }), Y({ ...o, pos: 170, len: 150, reversed: true })), { cvLim }).cvp([2, 2]), [140, 200], '反向')
+            }
+
+            //對數軸: 給定之界為取log10後之值, cvp之座標仍給原值
+            let lims = () => ({ xLimMin: 0, xLimMax: 4, yLimMin: 0, yLimMax: 4 })
+            let o = { log: true, min: undefined, max: undefined }
+            for (let [reversed, want] of [[false, [85, 282.5]], [true, [135, 207.5]]]) {
+                let c = mkc(X({ ...o, pos: 60, len: 100, reversed }), Y({ ...o, pos: 170, len: 150, reversed }))
+                near(getConvertLocByChart(c, { cvLim: lims }).cvp([10, 10]), want, `對數${reversed}`)
+            }
+        })
+
+        it('較舊之Highcharts以axis.isLog表示對數軸者同', function() {
+            let y = Y({ log: true, max: 2 })
+            delete y.logarithmic
+            y.isLog = true
+            near(getConvertLocByChart(mkc(X(), y)).cvp([5, 10]), [250, 170], 'isLog')
+        })
+
+        it('對數軸上不大於0之值、toPixels拋錯或回傳非有限數字者: 取得cvp不拋錯, 換算時拋錯而不畫錯位置', function() {
+            let msg = { message: 'the converted location is not finite' }
+            for (let v of [0, -1]) {
+                assert.throws(() => getConvertLocByChart(mkc(X(), Y({ log: true, max: 2 }))).cvp([5, v]), msg)
+            }
+            let boom = () => {
+                throw new Error(SECRET)
+            }
+            for (let f of [boom, () => NaN, () => undefined]) {
+                let { lims, cvp } = getConvertLocByChart(mkc(X(), Y({ toPixels: f })))
+                assert.strictEqual(lims.yLimMax, 10)
+                assert.throws(() => cvp([5, 5]), msg)
+            }
+        })
+
+        it('為呼叫當下之值: 其後(含於cvLim內)改軸之方向、位置者不影響已取得之cvp', function() {
+            let y = Y()
+            let c = mkc(X(), y)
+            let { cvp } = getConvertLocByChart(c)
+            let r = getConvertLocByChart(c, {
+                cvLim: (lims) => {
+                    y.reversed = true
+                    return lims
+                },
+            })
+            near(r.cvp([5, 2]), [250, 260], 'cvLim內改變')
+            near(cvp([5, 2]), [250, 260], '取得後改變')
+            near(getConvertLocByChart(c).cvp([5, 2]), [250, 80], '前提: 重新取得者不同')
+        })
+
+        it('inverted與polar之圖、invXY為true者維持以整個繪圖區換算', function() {
+            let x = X({ reversed: true })
+            let y = Y({ reversed: true })
+            let plain = getConvertLocByChart(mkc({ min: 0, max: 10 }, { min: 0, max: 10 })).cvp
+            assert.deepStrictEqual(getConvertLocByChart(mkc(x, y)).cvp([2, 3], true), plain([2, 3], true))
+            for (let k of ['inverted', 'polar']) {
+                let { cvp } = getConvertLocByChart(mkc(x, y, { [k]: true }))
+                assert.deepStrictEqual(cvp([2, 3]), plain([2, 3]), k)
+                assert.deepStrictEqual(cvp([2, 3], true), plain([2, 3], true), k)
+                assert.notDeepStrictEqual(getConvertLocByChart(mkc(x, y, { [k]: false })).cvp([2, 3]), plain([2, 3]), '前提: 非該類圖者不同')
+            }
+        })
+
+    })
+
     describe('cvp: 無效之點(缺值不得被換算成NaN、Infinity而畫到錯誤位置)', function() {
 
         let c = mk({ xAxis: [{ min: 0, max: 10 }], yAxis: [{ min: 0, max: 10 }] })
@@ -233,7 +377,7 @@ describe('unit-getConvertLocByChart', function() {
             }
         })
 
-        it('單點之座標須為有限數字(含空陣列、缺項、NaN、無限大、標記字串、十六進位)', function() {
+        it('單點之座標須為有限數字(含缺項、NaN、無限大、標記字串、十六進位)', function() {
             for (let v of [undefined, null, NaN, Infinity, -Infinity, '-', '', 'abc', '0x10', '1e400', true, SECRET, 10n, Symbol('s'), Object(5), Object(1n), '1_000', '5 5']) {
                 assert.throws(() => cvp([v, 5]), (err) => {
                     assert.strictEqual(err.message, 'invalid p[0]: must be a valid number')
@@ -242,7 +386,6 @@ describe('unit-getConvertLocByChart', function() {
                 })
                 assert.throws(() => cvp([5, v]), (err) => err.message === 'invalid p[1]: must be a valid number')
             }
-            assert.throws(() => cvp([]), (err) => err.message === 'invalid p[0]: must be a valid number')
             assert.throws(() => cvp([1]), (err) => err.message === 'invalid p[1]: must be a valid number')
         })
 
@@ -647,6 +790,37 @@ describe('unit-getAxisLimitByChart', function() {
             assert.throws(() => f(mk({ xAxis: throwLen(xs) })), (err) => err.message === 'invalid chart.xAxis: must be a non-empty array')
             assert.throws(() => f(mk({ yAxis: throwLen(xs) })), (err) => err.message === 'invalid chart.yAxis: must be a non-empty array')
         }
+    })
+
+    //spec(帳本R7): 自有鍵不論是否可列舉皆採用, 各只讀一次
+    it('getConvertLocByChart: 不可列舉之自有cvLim、debug、funLog亦採用, 各只讀一次', function() {
+        let n = {}
+        let msgs = []
+        let vals = { cvLim: (lims) => ({ ...lims, xLimMax: 100 }), debug: true, funLog: (msg) => msgs.push(msg), indXAxis: -1 }
+        let mkOpt = (v) => {
+            let opt = {}
+            for (let k of Object.keys(v)) {
+                n[k] = 0
+                Object.defineProperty(opt, k, {
+                    enumerable: false,
+                    get() {
+                        n[k]++
+                        return v[k]
+                    },
+                })
+            }
+            return opt
+        }
+        getOptReader.resetWarned()
+        assert.deepStrictEqual(getConvertLocByChart(chart, mkOpt(vals)).lims, { xLimMin: 1, xLimMax: 100, yLimMin: 1, yLimMax: 2 })
+        assert.deepStrictEqual(n, { cvLim: 1, debug: 1, funLog: 1, indXAxis: 1 })
+        assert.deepStrictEqual(msgs.map((m) => /opt\.\w+/.exec(m)[0]), ['opt.indXAxis'])
+
+        //無效之cvLim: 警告經同一個funLog
+        msgs.length = 0
+        getOptReader.resetWarned()
+        getConvertLocByChart(chart, mkOpt({ ...vals, cvLim: 'x', indXAxis: 0 }))
+        assert.deepStrictEqual(msgs.map((m) => /opt\.\w+/.exec(m)[0]), ['opt.cvLim'])
     })
 
     it('getConvertLocByChart: 只讀自有屬性, 繼承之cvLim、indXAxis、indYAxis視為未給(不呼叫繼承之cvLim)', function() {

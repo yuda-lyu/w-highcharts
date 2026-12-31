@@ -97,8 +97,23 @@ describe('unit-addByChart: 有效輸入時送給renderer之參數與改前逐值
 
     it('addPolygonByChart', function() {
         let ps = [[0, 0], [10, 0], [10, 10]]
-        assert.deepStrictEqual(run((c) => addPolygonByChart(c, ps)), enc(R.poly(['M', 0, 0, 'L', 10, 0, 'L', 10, 10])))
-        assert.deepStrictEqual(run((c) => addPolygonByChart(c, ps, { edgeWidth: 1, edgeColor: 'red', faceColor: 'blue', zIndex: 1 })), enc(R.poly(['M', 0, 0, 'L', 10, 0, 'L', 10, 10], { 'stroke-width': 1, 'stroke': 'red', 'fill': 'blue', 'zIndex': 1 })))
+        assert.deepStrictEqual(run((c) => addPolygonByChart(c, ps)), enc(R.poly(['M', 0, 0, 'L', 10, 0, 'L', 10, 10, 'Z'])))
+        assert.deepStrictEqual(run((c) => addPolygonByChart(c, ps, { edgeWidth: 1, edgeColor: 'red', faceColor: 'blue', zIndex: 1 })), enc(R.poly(['M', 0, 0, 'L', 10, 0, 'L', 10, 10, 'Z'], { 'stroke-width': 1, 'stroke': 'red', 'fill': 'blue', 'zIndex': 1 })))
+    })
+
+    //spec(README, JSDoc): 頂點3個以上而首尾不同者閉合; 首尾相同、不足3點者依所給之點畫出
+    it('addPolygonByChart: 首尾不同(只差x、只差y皆算)者閉合; 首尾相同與不足3點者不加閉合', function() {
+        let d = (ps) => {
+            let c = fakeChart()
+            addPolygonByChart(c, ps)
+            return c.rec[0].args[0]
+        }
+        assert.deepStrictEqual(d([[0, 0], [9, 5], [4, 0]]).slice(-4), ['L', 4, 0, 'Z'], '只差x')
+        assert.deepStrictEqual(d([[0, 0], [9, 5], [0, 4]]).slice(-4), ['L', 0, 4, 'Z'], '只差y')
+        assert.deepStrictEqual(d([[0, 0], [9, 0], [9, 9], [0, 9]]).filter((v) => v === 'Z').length, 1, '4點')
+        assert.deepStrictEqual(d([[1, 2], [9, 0], [9, 9], { x: '1', y: 2 }]), ['M', 1, 2, 'L', 9, 0, 'L', 9, 9, 'L', 1, 2], '首尾相同')
+        assert.deepStrictEqual(d([[0, 0], [9, 0]]), ['M', 0, 0, 'L', 9, 0], '2點')
+        assert.deepStrictEqual(d([[3, 4]]), ['M', 3, 4], '1點')
     })
 
     it('addPolygonByChart: 空陣列(無點)維持畫出空路徑, 與改前相同', function() {
@@ -713,6 +728,7 @@ describe('unit-addByChart: 選項統一經getOptReader', function() {
             let [css2, a2] = f({ style: v, attr: v })
             assert.strictEqual(css2.color, '#000')
             assert.ok(!('fill' in a2))
+            assert.ok(!('0' in css2) && !('0' in a2), String(v)) //字串不逐字展開
         }
     })
 

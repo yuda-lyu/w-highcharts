@@ -1,6 +1,6 @@
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import { readPoint, readSize, chkFinite, isArr, lenOf, at } from './_readPair.mjs'
+import { readPoint, readSize, chkFinite, isArr, lenOf, at, restText } from './_readPair.mjs'
 import { chkRenderer } from './_plotArea.mjs'
 import addLineByChart from './addLineByChart.mjs'
 import addCircleByChart from './addCircleByChart.mjs'
@@ -62,8 +62,8 @@ function addIndicatorTextByChart(chart, ps, rectShift, rectSize, text, opt = {})
     //rd
     let rd = getOptReader('w-highcharts addIndicatorTextByChart', opt)
 
-    //optText, 交給文字之設定, 先於其餘鍵取得(其後之警告回呼增刪、改寫opt者不影響); zIndex明確轉交, 使不可列舉之自有zIndex亦用於文字; 不以展開取得(讀取拋錯之鍵展開即拋錯)
-    let optText = rd.rest()
+    //optText, 交給文字之設定, 先於其餘鍵取得(其後之警告回呼增刪、改寫opt或style、attr之內容者不影響); zIndex明確轉交, 使不可列舉之自有zIndex亦用於文字; 不以展開取得(讀取拋錯之鍵展開即拋錯)
+    let optText = restText(rd)
     if (rd.status('zIndex') === 'given') {
         optText.zIndex = rd.read('zIndex')
     }

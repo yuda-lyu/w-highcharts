@@ -14,7 +14,7 @@ Highcharts圖表之預設設定、標記與圖上加註輔助函式庫
 ## 何時用 / 不適用
 - 適用:以 Highcharts 繪圖時取得一致之預設設定(中文介面字串、時間格式、標記符號)
 - 適用:在已繪出之圖表上加註文字、線、矩形、多邊形與圓(以 `getConvertLocByChart` 由資料座標換算位置)
-- 適用:時間序列圖之資料群組、時間單位與刻度標籤設定
+- 適用:時間序列圖之資料群組、時間單位與刻度標籤設定(資料群組與時間範圍選擇須另載入 Highcharts 之 stock 模組,見〈須載入 stock 模組之設定〉)
 - 不適用:要單一套件即可繪圖者(不含 Highcharts 本體,須由使用端載入)
 - 不適用:Vue 2 之圖表元件請用 `w-highcharts-vue`
 - 不適用:伺服端把 Highcharts 圖表轉為 PNG 請用 `w-hc2png`
@@ -54,7 +54,7 @@ Highcharts圖表之預設設定、標記與圖上加註輔助函式庫
 | renderNoDataByChart | chart, [opt] | 於圖上繪製無有效資料之提示框(置於繪圖區中心) |
 | renderTimeTick | v, [opt], [opt.format], [opt.useRenderTimeFirstTickToDay] | 渲染Highcharts時間軸刻度標籤文字 |
 | setFontfamily | fontFamily | 設定圖上文字(addTextByChart等)使用之字型，存於window.Highcharts |
-| readAxisLimit | chart, [opt], [useRest] | 取得圖之x與y軸範圍及各軸之兩界是否皆已定(內部用，不匯出至套件進入點；供getConvertLocByChart於單側軸界未定時拒絕換算) |
+| readAxisLimit | chart, [opt], [keys] | 取得圖之x與y軸範圍及各軸之兩界是否皆已定(內部用，不匯出至套件進入點；供getConvertLocByChart於單側軸界未定時拒絕換算) |
 
 <!-- wpt:api:end -->
 
@@ -106,13 +106,31 @@ Add script for w-highcharts.
 <div id="chart" style="width:600px; height:300px;"></div>
 <script>
     let wh = window['w-highcharts']
-    let opt = wh.getDefOpt() //預設繪圖設定
-    opt.series = [wh.genSerie('line', '觀測值', [[0, 1], [1, 3], [2, 2]], 0)]
-    let chart = Highcharts.chart('chart', opt)
+    Highcharts.setOptions(wh.getDefOpt()) //預設繪圖設定, 於建立任何圖之前套用至全域
+    let chart = Highcharts.chart('chart', {
+        series: [wh.genSerie('line', '觀測值', [[0, 1], [1, 3], [2, 2]], 0)],
+    })
     let { cvp } = wh.getConvertLocByChart(chart) //資料座標換算畫布位置
     wh.addTextByChart(chart, cvp([1, 3]), '峰值') //圖上加註文字
 </script>
 ```
+
+### 預設設定之套用
+`getDefOpt` 之回傳值以 `Highcharts.setOptions` 套用,於建立圖之前呼叫一次即可.直接傳給 `Highcharts.chart` 時,下列設定沒有作用(以 Highcharts 11.4.8 為準):
+- `global.useUTC`:時間軸以 UTC 顯示,不是本機時間.
+- `lang` 之 `months`、`shortMonths`、`weekdays`、`invalidDate`、`decimalPoint`、`thousandsSep`、`resetZoom`、`resetZoomTitle` 與 `rangeSelector` 起首者:為英文或 Highcharts 之預設值.匯出功能表、`loading` 與 `noData` 之文字則兩種給法皆有作用.
+
+數列之動畫由 `plotOptions.series.animation` 關閉.
+
+### 須載入 stock 模組之設定
+`getDefDataGrouping`、`getDefUnits` 所用之 `dataGrouping`,以及 `getDefOpt` 內之 `rangeSelector` 與 `plotOptions.series.dataGrouping`,為 Highcharts Stock 之設定:須載入 `highstock.js`,或於 `highcharts.js` 之後載入 `modules/stock.js`,才有作用;只載入 `highcharts.js` 時不拋錯,也沒有作用.
+
+### 座標換算之位置
+`cvp` 依各軸於圖上實際之位置換算,與 Highcharts 之 `axis.toPixels` 相同:軸反向、對數軸、上下或左右多個窗格、長條圖兩側留白之類別軸與日期軸皆適用.對數軸之座標給原值(如 100),不必先取對數.
+- `opt.cvLim` 所給之界取代軸之界:`xLimMin`、`xLimMax` 對應到該 x 軸兩界之位置,y 軸同.對數軸之 `lims` 為取 log10 後之值(如 1 至 100 為 0 至 2),`cvLim` 亦以此單位回傳.
+- 下列情形以整個繪圖區線性換算,不看軸之方向、窗格與留白:`inverted` 或 `polar` 之圖,以及 `cvp` 之 `invXY` 為 `true`.
+- 設有斷軸(`breaks`)之軸與 Highcharts Stock 之 `ordinal` 軸不是線性,兩界之間之位置與 Highcharts 不同;此類軸請直接用 `axis.toPixels`.
+- `cvp([])` 回傳 `[]`.
 
 ### 座標換算之時效
 `getConvertLocByChart` 回傳之 `lims` 與 `cvp` 依**呼叫當下**之軸範圍與繪圖區換算,不隨圖更新.下列情形之後須重新呼叫取得,沿用舊 `cvp` 會畫在錯誤位置而不拋錯:
@@ -123,22 +141,24 @@ Add script for w-highcharts.
 ### 無有效資料之提示框
 `renderNoDataByChart` 於同一圖只留一組提示框:再次呼叫時先移除前一次所加者,再依當下之繪圖區重畫,故可於 `chart.events.render` 內呼叫.資料恢復後以回傳物件之 `remove` 移除;已移除或圖已銷毀時呼叫 `remove` 不拋錯.
 ```alias
+Highcharts.setOptions(wh.getDefOpt())
 let nd = null
-let opt = wh.getDefOpt()
-opt.chart = {
-    events: {
-        render: function() {
-            let hasData = this.series.some((s) => s.points.length > 0)
-            if (!hasData) {
-                nd = wh.renderNoDataByChart(this)
-            }
-            else if (nd !== null) {
-                nd.remove()
-            }
+let opt = {
+    chart: {
+        events: {
+            render: function() {
+                let hasData = this.series.some((s) => s.points.length > 0)
+                if (!hasData) {
+                    nd = wh.renderNoDataByChart(this)
+                }
+                else if (nd !== null) {
+                    nd.remove()
+                }
+            },
         },
     },
+    series: [wh.genSerie('line', '觀測值', [])],
 }
-opt.series = [wh.genSerie('line', '觀測值', [])]
 let chart = Highcharts.chart('chart', opt) //畫出提示框
 chart.series[0].setData([[0, 1], [1, 3]]) //移除提示框
 ```
@@ -149,6 +169,21 @@ chart.series[0].setData([[0, 1], [1, 3]]) //移除提示框
 - `attr['text-anchor']`、`attr.zIndex` 優先於 `textAlign`、`zIndex`;文字所在群組之層級仍為 `zIndex`.
 
 ## Breaking changes
+### 晚於 1.0.98 之版本
+未列於下表之有效輸入,其回傳值與繪圖結果不變(`cvp` 於一般線性軸之結果與改前相差在 1e-9 像素以內,為浮點運算次序所致).
+
+| 項目 | 改前 | 改後 | 使用端該怎麼改 |
+| --- | --- | --- | --- |
+| `getConvertLocByChart` 之 `cvp` 於反向軸、對數軸、多窗格、兩側有留白之軸(如長條圖之類別軸與日期軸) | 以整個繪圖區線性換算 | 對應到軸實際之位置,與 `axis.toPixels` 相同 | 自行修正過位置者移除該修正;對數軸先取 log10 再給者改給原值.`inverted`、`polar` 之圖與 `invXY` 為 `true` 者不變 |
+| `opt.cvLim` 於上列之軸 | 所給之界對應到整個繪圖區之邊 | 所給之界對應到該軸兩界之位置 | 於 `cvLim` 內調整界以修正位置者移除該調整 |
+| `cvp([])` | 拋 `invalid p[0]: must be a valid number` | 回傳 `[]` | 不必改 |
+| `getConvertLocByChart` 之 `opt.cvLim`、`opt.debug`、`opt.funLog` 為不可列舉之自有屬性 | `cvLim` 視為未給,其警告不經 `funLog` | 皆採用 | 以一般物件給選項者不必改 |
+| `addPolygonByChart` 之頂點為 3 個以上而首尾兩點不同 | 邊線不含末點至首點之一段 | 自動閉合,邊線含該段 | 自行重複首點者不必改;要開放之折線者改用 `addPolylineByChart` |
+| `getSeriesLimit` 之數列設有 `relativeXValue: true` | 給定之 x 直接採用 | 換算為 `pointStart` 加 x 乘以 `pointInterval`,同 Highcharts;同時設有 `pointIntervalUnit` 者 x 不參與 | 自行加上 `pointStart` 者移除 |
+| `getSeriesLimit` 之數列混用給定 x 與未給 x 之元素 | 未給 x 者以元素之索引推算 x | 以之前未給 x 之元素個數推算,同 Highcharts | 不必改;全部未給或全部給定者結果不變 |
+| `getDefOpt` 之回傳值 | 含 `global.animation: false` | 不含(Highcharts 不讀取此鍵,圖形不變) | 自行讀取此鍵者改讀 `plotOptions.series.animation` |
+| 警告回呼(`opt.funLog`)內就地改寫 `opt.style`、`opt.attr` 之內容(`addTextByChart`、`addRectTextByChart`、`addRectCenterTextByChart`、`addIndicatorTextByChart`) | 可能取到改寫後者 | 用進入函數時之內容 | 不必改 |
+
 ### 晚於 1.0.97 之版本
 未列於下表之有效輸入,其回傳值與繪圖結果不變.
 

@@ -42,10 +42,12 @@ function limOf(vs) {
  * 取得數列資料之x與y範圍
  *
  * 沒有有效值之數列不參與合併(不以0參與)，x與y各自合併；某軸全部數列皆無有效值才回0。有效值以isenum判定(有限數字或數字字串，不收無限大與'0x10')。
- * data元素為數字或數字字串者，y為該值、x為pointStart+i*pointInterval(pointStart與pointInterval無效或未給時取Highcharts預設0與1)；
+ * data元素為數字或數字字串者，y為該值、x為pointStart+n*pointInterval，n為該元素之前未給x之元素個數(同Highcharts，不參與者亦計；pointStart與pointInterval無效或未給時取Highcharts預設0與1)；
  * 物件或陣列元素未給x(undefined或null)者x同樣推算，給了x而無效者x不參與；缺值元素(null、undefined、非有限數字)之x亦依序推算；非數字之字串與布林元素不參與；
  * 陣列(含型別陣列)元素依Highcharts之點寫法：[y]單值者為y(x推算)，[name, y]首值為非數字字串者為名稱(x推算)，其餘為[x, y]；
- * 數列設有pointIntervalUnit者不推算x(其給定之有效x仍參與)
+ * 數列之relativeXValue為真者，給定之x為相對值，換算同Highcharts：pointStart+(n+x)*pointInterval，未給x者不變；
+ * 數列設有pointIntervalUnit者不推算x(其給定之有效x仍參與，惟relativeXValue為真者之x須依曆法換算，不參與)；
+ * 不支援數列之keys(陣列元素一律依上述點寫法讀取)；visible為false之數列照計，要排除者由使用端先濾除
  *
  * @param {Array} ltseries 輸入數列陣列，各數列為含data(陣列或型別陣列)之物件，data之元素可為數字、數字字串、[y]、[x, y]、[name, y]陣列或{ x, y }物件
  * @returns {Object} 回傳範圍物件，含xLimMin、xLimMax、yLimMin、yLimMax
@@ -91,6 +93,10 @@ function getSeriesLimit(ltseries) {
         //設有pointIntervalUnit者x不推算
         let useDerivedX = !isestr(safe(() => serie.pointIntervalUnit, undefined))
 
+        //relative, 給定之x是否為相對值(真值皆是, 同Highcharts); nx, 之前未給x之元素個數(無效而不參與者亦計, 同Highcharts)
+        let relative = !!safe(() => serie.relativeXValue, false)
+        let nx = 0
+
         //各元素, 長度只讀一次, 長度無效或元素讀取拋錯者不參與
         let n = lenOf(data)
         for (let i = 0; i < n; i++) {
@@ -99,6 +105,7 @@ function getSeriesLimit(ltseries) {
                 v = data[i]
             }
             catch (err) {
+                nx++
                 continue
             }
 
@@ -139,23 +146,34 @@ function getSeriesLimit(ltseries) {
                     return true
                 }, false)
                 if (!ok) {
+                    nx++
                     continue
                 }
             }
             else {
                 //字串、布林等不參與
+                nx++
                 continue
             }
 
-            //x
-            if (xv !== undefined && xv !== null) {
+            //x, k為推算x用之間隔個數, null者不推算(給定之x直接採用)
+            let given = xv !== undefined && xv !== null
+            let k = null
+            if (!given) {
+                k = nx
+                nx++
+            }
+            else if (relative) {
+                k = toNumOr(xv, NaN) + nx
+            }
+            if (k === null) {
                 xs.push(xv)
             }
             else if (useDerivedX) {
                 //推算x, 乘積溢位而和可表示者(如-1e308+2*1e308)改以折半後再相加, 最終x本身溢位者仍為非有限而不參與
-                let dx = pointStart + i * pointInterval
+                let dx = pointStart + k * pointInterval
                 if (!Number.isFinite(dx)) {
-                    dx = (pointStart / 2 + i * (pointInterval / 2)) * 2
+                    dx = (pointStart / 2 + k * (pointInterval / 2)) * 2
                 }
                 xs.push(dx)
             }

@@ -11,8 +11,8 @@
 | 檔 | 內容 | 條號 |
 |---|---|---|
 | `rulebook_input.md` | 輸入檢測與選項讀取 | R5、R6、R7、R12、R14 |
-| `rulebook_chart.md` | 圖上座標換算與加註 | R4、R8、R17、R18 |
-| `rulebook_data.md` | 相依、日期、數列範圍、顏色、線型、標記與守門 | R1、R2、R3、R9、R10、R11、R13、R15、R16 |
+| `rulebook_chart.md` | 圖上座標換算與加註 | R4、R8、R17、R18、R19 |
+| `rulebook_data.md` | 相依、日期、數列範圍、顏色、線型、標記、守門與預設設定 | R1、R2、R3、R9、R10、R11、R13、R15、R16、R20 |
 
 ## 刻意不做 / 已知不修
 
@@ -21,7 +21,8 @@
 - **`addTextByChart` 之 `style`、`attr` 優先於 `fontSize`、`textAlign`、`zIndex`**:兩者為較明確之底層設定,同時給時以之為準,不警告;README〈文字設定之優先次序〉與 JSDoc 已載明.
 - `getDef*` 之內容、繪圖預設值(顏色、線寬、字型、標記):不改.
 - `setFontfamily` 於 `window.Highcharts` 不存在時之 `TypeError`:舊有行為,未動.
-- `cvp(…, invXY)` 於 `inverted` 圖之 x 方向與 Highcharts 之 `toPixels` 相反:新舊相同,不在本輪範圍.
+- `cvp(…, invXY)` 於 `inverted` 圖之 x 方向與 Highcharts 之 `toPixels` 相反:維持舊有換算(以整個繪圖區,R8);長條圖(`bar`)兩側之留白亦不計.
+- `cvp` 於斷軸(`breaks`)與 Highcharts Stock 之 `ordinal` 軸:兩界之間不是線性,只取兩界之像素內插,位置與 Highcharts 不同;README 已載明改用 `axis.toPixels`.
 - `getStrokeDasharrayFromLineStyle` 之 lodash `get` 遇繼承鍵(`'constructor'`、`'__proto__'`)回傳函數或物件而非空字串(實測):舊有行為,非線型名稱,未動.
 - `src/WHighcharts.mjs` 檔尾無換行(eslint `eol-last`):舊有,未動.
 - README 〈API 一覽〉(`wpt:api` 標記區)由建置工具依 JSDoc 自動產生,不手改:本輪補寫之 JSDoc 尚未反映於該表,待發布流程重產(外審 neon 第 F11 條之第 2 點).

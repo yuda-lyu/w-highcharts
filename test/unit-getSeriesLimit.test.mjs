@@ -3,7 +3,7 @@ import getSeriesLimit from '../src/getSeriesLimit.mjs'
 
 
 //spec(裁示3): 沒有有效值之數列不參與合併(不以0參與), 全部數列皆無有效值才回0;
-//有效值以isenum判定(排除無限大、'0x10'); data之元素為數字者y為該值、x為pointStart+i*pointInterval(無效或未給時取Highcharts預設0、1);
+//有效值以isenum判定(排除無限大、'0x10'); data之元素為數字者y為該值、x為pointStart+n*pointInterval, n為之前未給x之元素個數(無效或未給時取Highcharts預設0、1);
 //物件或陣列元素未給x者同; 數列設有pointIntervalUnit者不推算x(該數列之推算x不參與)
 let Z = { xLimMin: 0, xLimMax: 0, yLimMin: 0, yLimMax: 0 }
 let lim = (xLimMin, xLimMax, yLimMin, yLimMax) => ({ xLimMin, xLimMax, yLimMin, yLimMax })
@@ -240,6 +240,66 @@ describe('unit-getSeriesLimit', function() {
         //與他數列合併時, 該數列推算之x不參與(其餘數列之x不受影響)
         let full = { data: [[5, 50], [10, 100]] }
         assert.deepStrictEqual(getSeriesLimit([full, { data: [1, 2, 3], pointIntervalUnit: 'year' }]), lim(5, 10, 1, 100))
+    })
+
+    //spec(帳本R9): 推算x用之前未給x之元素個數, 不用元素之索引(期望值取自Highcharts 11.4.8之series.xData)
+    it('混用給定x與未給x之元素時, 推算之x只計之前未給x者; 無效而不參與者亦計', function() {
+        let o = { pointStart: 100, pointInterval: 10 }
+        let bad = [5, 6, 7]
+        Object.defineProperty(bad, 0, {
+            get() {
+                throw new Error(SECRET)
+            },
+        })
+        for (let [name, data, r] of [
+            ['[x, y]在前', [[0, 1], 5, 6], lim(0, 110, 1, 6)],
+            ['物件在中間', [{ y: 5 }, { x: 0, y: 6 }, { y: 7 }], lim(0, 110, 5, 7)],
+            ['名稱與[x, y]', [['a', 1], [50, 2], ['b', 3]], lim(50, 110, 1, 3)],
+            ['數字字串x', [{ x: '7', y: 1 }, { y: 2 }, { y: 3 }], lim(7, 110, 1, 3)],
+            ['給了而無效之x不計', [{ x: 'zz', y: 1 }, { y: 2 }, { y: 3 }], lim(100, 110, 1, 3)],
+            ['布林', [true, 5, 6], lim(110, 120, 5, 6)],
+            ['無效字串', ['abc', 5, 6], lim(110, 120, 5, 6)],
+            ['讀取拋錯之元素', bad, lim(110, 120, 6, 7)],
+            ['讀取拋錯之屬性', [{
+                get x() {
+                    throw new Error(SECRET)
+                },
+            }, 5, 6], lim(110, 120, 5, 6)],
+        ]) {
+            assert.deepStrictEqual(getSeriesLimit([{ ...o, data }]), r, name)
+        }
+        //relativeXValue為真者同此計數
+        assert.deepStrictEqual(getSeriesLimit([{ ...o, relativeXValue: true, data: [true, 5, [1, 6]] }]), lim(110, 130, 5, 6))
+    })
+
+    //spec(帳本R9): relativeXValue為真者, 給定之x為相對值, 換算同Highcharts 11.4.8(期望值為其實測之x範圍)
+    it('relativeXValue為真者給定之x為pointStart+(n+x)*pointInterval, n為之前未給x之元素個數', function() {
+        let o = { relativeXValue: true, pointStart: 100, pointInterval: 10 }
+        for (let [name, s, r] of [
+            ['物件', { ...o, data: [{ x: 0, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 3 }] }, lim(100, 120, 1, 3)],
+            ['陣列', { ...o, data: [[0, 1], [1, 2], [2, 3]] }, lim(100, 120, 1, 3)],
+            ['未給pointStart', { relativeXValue: true, pointInterval: 5, data: [[1, 1], [4, 2]] }, lim(5, 20, 1, 2)],
+            ['混用', { ...o, data: [[0, 1], 5, { x: 3, y: 2 }, 7] }, lim(100, 140, 1, 7)],
+            ['皆未給x', { ...o, data: [4, 5, 6] }, lim(100, 120, 4, 6)],
+            ['真值', { ...o, relativeXValue: 1, data: [[0, 1], [2, 3]] }, lim(100, 120, 1, 3)],
+            ['false', { ...o, relativeXValue: false, data: [[0, 1], [2, 3]] }, lim(0, 2, 1, 3)],
+            ['x無效者不參與', { ...o, data: [[1, 1], [{}, 2]] }, lim(110, 110, 1, 2)],
+            ['設有pointIntervalUnit者x不參與', { ...o, pointIntervalUnit: 'day', data: [[1, 1], [2, 2]] }, lim(0, 0, 1, 2)],
+        ]) {
+            assert.deepStrictEqual(getSeriesLimit([s]), r, name)
+        }
+        let bad = { ...o, data: [[0, 1], [2, 3]] }
+        Object.defineProperty(bad, 'relativeXValue', {
+            get() {
+                throw new Error('boom')
+            },
+        })
+        assert.deepStrictEqual(getSeriesLimit([bad]), lim(0, 2, 1, 3), '讀取拋錯者視為未給')
+    })
+
+    it('visible為false之數列照計; keys不影響陣列元素之讀法', function() {
+        assert.deepStrictEqual(getSeriesLimit([{ visible: false, data: [[5, 1], [9, 2]] }]), lim(5, 9, 1, 2))
+        assert.deepStrictEqual(getSeriesLimit([{ keys: ['y', 'x'], data: [[1, 50], [2, 60]] }]), lim(1, 2, 50, 60))
     })
 
     it('pointIntervalUnit為null或未給時照常推算', function() {

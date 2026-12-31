@@ -143,6 +143,28 @@ describe('unit-getLineSetting', function() {
         }
     })
 
+    //spec(帳本R16): 色表取副本, 兩色共用; 不寫入傳入之陣列
+    it('listL、listS取副本: 元素每次讀取回不同值者兩色仍取自第1次讀得之色表; 呼叫後改動傳入之陣列不影響已得之結果', function() {
+        for (let key of ['listL', 'listS']) {
+            let n = 0
+            let list = Object.defineProperty([0], '0', {
+                enumerable: true,
+                configurable: true,
+                get() {
+                    n++
+                    return n === 1 ? 0.45 : 0.95
+                },
+            })
+            let ls = getLineSetting(1, { [key]: list })
+            let expected = getLineSetting(1, { [key]: [0.45] })
+            assert.deepEqual(ls, expected, key)
+            assert.equal(n, 1, key)
+            Object.defineProperty(list, '0', { value: 0.95 })
+            assert.deepEqual(ls, expected, key)
+            assert.notDeepEqual(getLineSetting(1, { [key]: list }), expected, `鑑別前提: 改動後之色表結果不同 ${key}`)
+        }
+    })
+
     it('opt非一般物件(陣列、字串、類別實例、Map、null)時線色與填滿色皆用預設色表', function() {
         class K {
             constructor() {

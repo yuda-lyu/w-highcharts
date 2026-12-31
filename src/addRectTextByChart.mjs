@@ -1,5 +1,5 @@
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-import { readPoint, readSize, chkFinite } from './_readPair.mjs'
+import { readPoint, readSize, chkFinite, restText } from './_readPair.mjs'
 import { chkRenderer } from './_plotArea.mjs'
 import addRectByChart from './addRectByChart.mjs'
 import addTextByChart from './addTextByChart.mjs'
@@ -34,8 +34,8 @@ function addRectTextByChart(chart, rectLeftTop, rectSize, text, opt = {}) {
     let _p = { x: x + w / 2, y: y + h / 2 }
     chkFinite('rectLeftTop and rectSize', [_p.x, _p.y])
 
-    //optSub, 各鍵只讀一次, 矩形與文字共用讀得之值
-    let optSub = getOptReader('w-highcharts addRectTextByChart', opt).rest()
+    //optSub, 各鍵(含style與attr之內容)只讀一次, 矩形與文字共用讀得之值
+    let optSub = restText(getOptReader('w-highcharts addRectTextByChart', opt))
 
     //addRectByChart
     addRectByChart(c, _lt, { w, h }, optSub)

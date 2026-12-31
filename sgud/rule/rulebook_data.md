@@ -27,9 +27,11 @@
 
 - 沒有有效值之數列不參與合併(不以 0 參與);x 與 y 各自合併;某軸全部數列皆無有效值才回 0;極值用 wsemi `arrMin`/`arrMax`;`-0` 正規化為 0.
 - 有效值以 `isenum` 判定(有限數字或數字字串).
-- 數列陣列與各 `data` 之長度只讀一次、各元素只讀一次(R5「陣列長度只讀一次」):`ltseries` 先快照再逐一處理;`data` 長度無效或讀取拋錯之數列不參與,元素讀取拋錯者不參與(其 x 亦不推算,索引照計).
-- 元素:數字或數字字串(同 `isenum`,與 `{y}`、`[y]` 之 y 同一判定,外審 R3-10)者 y 為該值、x 為 `pointStart + i × pointInterval`(`pointStart`、`pointInterval` 無效或未給取 0 與 1;乘積溢位而和可表示者,如 `-1e308 + 2 × 1e308`,改以各折半後相加,最終 x 本身溢位者不參與);物件元素未給 x(`undefined`、`null`)者 x 同樣推算,給了而無效者 x 不參與;缺值元素(`null`、`undefined`)x 仍依序推算;非數字之字串與布林元素不參與;數列設有非空字串之 `pointIntervalUnit` 者不推算 x.
+- 數列陣列與各 `data` 之長度只讀一次、各元素只讀一次(R5「陣列長度只讀一次」):`ltseries` 先快照再逐一處理;`data` 長度無效或讀取拋錯之數列不參與,元素讀取拋錯者不參與(其 x 亦不推算,仍計為未給 x 之元素).
+- 元素:數字或數字字串(同 `isenum`,與 `{y}`、`[y]` 之 y 同一判定,外審 R3-10)者 y 為該值、x 為 `pointStart + n × pointInterval`,`n` 為該元素之前未給 x 之元素個數(晚於 1.0.98,同 Highcharts;先前用元素之索引.無效而不參與之元素亦計,給了 x 而無效者不計;`pointStart`、`pointInterval` 無效或未給取 0 與 1;乘積溢位而和可表示者,如 `-1e308 + 2 × 1e308`,改以各折半後相加,最終 x 本身溢位者不參與);物件元素未給 x(`undefined`、`null`)者 x 同樣推算,給了而無效者 x 不參與;缺值元素(`null`、`undefined`)x 仍依序推算;非數字之字串與布林元素不參與;數列設有非空字串之 `pointIntervalUnit` 者不推算 x.
 - **陣列(含 typed array)元素依 Highcharts 點選項語意**:長度 ≤ 1 為 `[y]`(x 推算);第 0 項為非數字字串者為 `[name, y]`(y 取第 1 項,x 推算);其餘為 `[x, y]`(第 0 項為 x、第 1 項為 y,長度逾 2 者多餘項忽略);空陣列為缺值元素(x 仍推算).物件與陣列元素之 y 無效(含 `null`)則 y 不參與.
+- **`relativeXValue` 為真者**(真值皆是,同 Highcharts;晚於 1.0.98):給定之 x 為相對值,x 為 `pointStart + (n + x) × pointInterval`,`n` 同上;未給 x 者不變.同時設有 `pointIntervalUnit` 者須依曆法換算,x 不參與.期望值以真 Highcharts 11.4.8 之 `series.xData` 為準.
+- 不支援 `keys`(陣列元素一律依上列寫法);`visible: false` 之數列照計.兩者於 JSDoc 載明.
 - 已知取捨:`{ x: null, y: null }` 元素亦推算 x(與缺值元素一致,已於說明與測試載明).
 - 測試:`test/unit-getSeriesLimit.test.mjs`.
 
@@ -37,7 +39,7 @@
 
 - `i` 依 R14.
 - 色表依 `listL`(最外層)、`listS`、色相(最內層)展開,第 `i` 個為色表第 `i mod 表長` 個,**直接算出,不建整張色表**(`hueSliceNum` 至 360 時亦為 O(1)).
-- `listL`、`listS` 須為非空陣列且各元素為 0..1 之有限數字(數字字串可),否則**整個**用預設;檢測當下取副本(`src/_readPair.mjs` 之 `readUnitList`,長度與各元素各只讀一次),其後只用副本.`opacity` 為 0..1 數字,超出用預設(不夾);`hueSliceNum` 為 1..360 整數.
+- `listL`、`listS` 須為非空陣列且各元素為 0..1 之有限數字(數字字串可),否則**整個**用預設;以 `rd.arr` 讀取,回傳檢測當下之副本(長度與各元素各只讀一次),其後只用副本.`opacity` 為 0..1 數字,超出用預設(不夾);`hueSliceNum` 為 1..360 整數.
 - 有效輸入之輸出與舊版逐字相同(以對拍測試與舊碼獨立預言機核對).
 - 測試:`test/unit-getColor.test.mjs`.
 
@@ -78,5 +80,11 @@
 ## R16 `getLineSetting` 之顏色
 
 - 線色與標記邊線色為 `getColor(i, opt)`;標記填滿色取自**同一色表設定**之第 `i` 色,只有透明度固定為 0.2(`opt.opacity` 不影響填滿色).線型固定 `'Solid'`,標記為 `getMarker(i)`.
-- `listL`、`listS` 於進入時以 `readUnitList` 各取一份副本,線色與填滿色共用(晚於 1.0.97);`rd.rest()` 只固定陣列之參照,不固定其內容.無效之陣列以空陣列代之,由 `getColor` 警告並取預設.站點全集(`Grep "readUnitList\\(" src/`,另 1 處為其定義):`getColor`、`getLineSetting`.
+- `listL`、`listS` 於進入時以 `readUnitList` 各取一份副本,線色與填滿色共用(晚於 1.0.97);`rd.rest()` 只固定陣列之參照,不固定其內容.無效之陣列以空陣列代之,由 `getColor` 警告並取預設.站點全集(`Grep "readUnitList\\(" src/`,另 1 處為其定義):`getLineSetting`(`getColor` 以 `rd.arr` 取副本,R10;此處須不警告,故不用 `rd.arr`).
 - 測試:`test/unit-getLineSetting.test.mjs`.
+
+## R20 預設設定之套用(`getDefOpt`)
+
+- 範例與文件一律以 `Highcharts.setOptions(getDefOpt())` 套用,不直接傳給 `Highcharts.chart`:後者不讀 `global`,`lang` 中之月份、星期、數字格式、重設縮放與範圍選擇之文字亦只取自全域設定(Highcharts 11.4.8 實測).
+- `global.useUTC` 由 `setOptions` 讀取(併入 `time`),為有作用之鍵,不改名;`global.animation` 兩種給法皆不讀,已自預設移除(晚於 1.0.98),不再加入.
+- `dataGrouping`、`rangeSelector` 須載入 stock 模組才有作用,README 須註明.

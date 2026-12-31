@@ -4,6 +4,7 @@ import getOptReader from 'wsemi/src/getOptReader.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isbol from 'wsemi/src/isbol.mjs'
 import cstr from 'wsemi/src/cstr.mjs'
+import chkValue from 'wsemi/src/chkValue.mjs'
 import { readProp } from './_plotArea.mjs'
 
 
@@ -13,7 +14,7 @@ let MAX_MS = 8.64e15
 
 //isValidMs, 是否為有效之毫秒時間戳(數字型別、有限、於Date可表示之範圍內)
 function isValidMs(ms) {
-    return typeof ms === 'number' && Number.isFinite(ms) && Math.abs(ms) <= MAX_MS
+    return chkValue(ms, 'N3', 'v.value', { min: -MAX_MS, max: MAX_MS }).ok
 }
 
 

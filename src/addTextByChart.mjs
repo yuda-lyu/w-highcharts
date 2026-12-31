@@ -1,6 +1,6 @@
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
-import { readPoint } from './_readPair.mjs'
+import { readPoint, copyOwn } from './_readPair.mjs'
 import { chkRenderer } from './_plotArea.mjs'
 import getFontfamily from './getFontfamily.mjs'
 
@@ -31,6 +31,12 @@ function addTextByChart(chart, p, text, opt = {}) {
     //rd
     let rd = getOptReader('w-highcharts addTextByChart', opt)
 
+    //kp, style與attr之副本, 先於會警告之讀取取得(其後之警告回呼就地改寫二者者不影響)
+    let kp = { style: copyOwn(rd.read('style')), attr: copyOwn(rd.read('attr')) }
+    let readObj = (key) => {
+        return rd(key, null, () => iseobj(kp[key]) === true, 'a non-empty object', '{}') === null ? {} : kp[key]
+    }
+
     //fontSize
     let fontSize = rd.num('fontSize', 11, { min: 6 }, 'a number of at least 6') //最小6pt
 
@@ -47,10 +53,10 @@ function addTextByChart(chart, p, text, opt = {}) {
     let zIndex = rd.num('zIndex', undefined, {}, 'a number')
 
     //style
-    let style = rd('style', {}, (v) => iseobj(v) === true, 'a non-empty object', '{}')
+    let style = readObj('style')
 
     //attr
-    let attr = rd('attr', {}, (v) => iseobj(v) === true, 'a non-empty object', '{}')
+    let attr = readObj('attr')
 
     //cssObj與attrObj, 先於任何繪製建立(展開style與attr時才讀其getter, 讀取拋錯不留已加入圖之元素)
     let cssObj = {
@@ -67,9 +73,10 @@ function addTextByChart(chart, p, text, opt = {}) {
         ...attr,
     }
 
-    //g
-    let g = ren.g().add()
+    //g, 取得後之任何步驟拋錯皆由本函數移除該群組(renderNoDataByChart依此不再重複移除)
+    let g = ren.g()
     try {
+        g.add()
         g.attr({
             'transform': `translate(${x},${y})`,
             zIndex, //attr不能用z-index
@@ -82,7 +89,7 @@ function addTextByChart(chart, p, text, opt = {}) {
             .add(g)
     }
     catch (err) {
-        //群組已加入圖而其後拋錯(如text為無法轉為字串之物件)時, 移除該群組再原樣向外拋, 不留空群組
+        //如text為無法轉為字串之物件, 移除該群組再原樣向外拋, 不留空群組
         g.destroy()
         throw err
     }

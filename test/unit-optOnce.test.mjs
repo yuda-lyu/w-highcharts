@@ -4,6 +4,7 @@ import addIndicatorTextByChart from '../src/addIndicatorTextByChart.mjs'
 import addPolylineByChart from '../src/addPolylineByChart.mjs'
 import addRectCenterTextByChart from '../src/addRectCenterTextByChart.mjs'
 import addRectTextByChart from '../src/addRectTextByChart.mjs'
+import addTextByChart from '../src/addTextByChart.mjs'
 import getAxisLimitByChart from '../src/getAxisLimitByChart.mjs'
 import getConvertLocByChart from '../src/getConvertLocByChart.mjs'
 import getLineSetting from '../src/getLineSetting.mjs'
@@ -44,6 +45,15 @@ let ROWS = [
         let { lims, cvp } = getConvertLocByChart(two(), opt)
         return { lims, p: cvp([5, 5]) }
     }, { indXAxis: 1, indYAxis: 1, cvLim: LIM1, debug: true, funLog: F1 }, { indXAxis: 0, indYAxis: 0, cvLim: LIM2, debug: false, funLog: F2 }],
+]
+
+
+//TEXTS, 含文字之函數: [函數, 呼叫, 給-1即警告之鍵(先於style與attr之讀取)]
+let TEXTS = [
+    ['addRectTextByChart', (c, opt) => addRectTextByChart(c, [10, 20], [30, 40], 't', opt), 'edgeWidth'],
+    ['addRectCenterTextByChart', (c, opt) => addRectCenterTextByChart(c, [10, 20], [30, 40], 't', opt), 'edgeWidth'],
+    ['addIndicatorTextByChart', (c, opt) => addIndicatorTextByChart(c, [[1, 2]], [5, 6], [7, 8], 't', opt), 'lineWidth'],
+    ['addTextByChart', (c, opt) => addTextByChart(c, [1, 2], 't', opt), 'fontSize'],
 ]
 
 
@@ -202,17 +212,117 @@ describe('unit-optOnce: opt之每個鍵於一次呼叫中只讀一次', function
         assert.deepEqual(bad.n, { indXAxis: 0, indYAxis: 0, cvLim: 0, debug: 0, funLog: 0 })
     })
 
-    it('opt之某鍵讀取拋錯者該鍵用預設(經轉交之子函數亦同), 不拋錯, 其餘鍵照用', function() {
-        let c = fakeChart()
-        addRectTextByChart(c, [10, 20], [30, 40], 't', {
-            edgeColor: 'red',
-            get zIndex() {
-                throw new Error('boom')
-            },
-        })
-        let base = fakeChart()
-        addRectTextByChart(base, [10, 20], [30, 40], 't', { edgeColor: 'red' })
-        assert.deepEqual(enc(c.rec), enc(base.rec))
+    it('opt之某鍵讀取拋錯者該鍵用預設(經轉交之子函數亦同), 不拋錯, 其餘鍵照用; 該鍵只讀一次, 各子函數各警告一則', function() {
+        for (let [name, f] of TEXTS.slice(0, 2)) {
+            let n = 0
+            let msgs = []
+            let c = fakeChart()
+            getOptReader.resetWarned()
+            f(c, {
+                edgeColor: 'red',
+                get zIndex() {
+                    n++
+                    throw new Error('boom')
+                },
+                debug: true,
+                funLog: (msg) => msgs.push(msg),
+            })
+            let base = fakeChart()
+            f(base, { edgeColor: 'red' })
+            assert.deepEqual(enc(c.rec), enc(base.rec), name)
+            assert.equal(n, 1, `${name}: 讀取次數`)
+            assert.deepEqual(msgs.map((m) => /^\[w-highcharts (\w+)\] invalid (opt\.\w+):/.exec(m).slice(1)), [['addRectByChart', 'opt.zIndex'], ['addTextByChart', 'opt.zIndex']], name)
+        }
+    })
+
+    //spec(帳本R7): style與attr之內容亦為呼叫當下者, 其後之警告回呼就地改寫、新增、刪除其鍵者不影響
+    it('style、attr之內容於警告回呼(funLog)中被就地改寫者, 文字仍依呼叫當下之內容; 傳入之物件不被改動', function() {
+        for (let [name, f, bad] of TEXTS) {
+            for (let key of ['style', 'attr']) {
+                let called = 0
+                let v0 = () => ({ color: 'red', opacity: 0.5 })
+                let obj = v0()
+                let c = fakeChart()
+                getOptReader.resetWarned()
+                f(c, {
+                    [key]: obj,
+                    [bad]: -1,
+                    debug: true,
+                    funLog() {
+                        called++
+                        obj.color = 'blue'
+                        obj.more = 1
+                        delete obj.opacity
+                    },
+                })
+                assert.ok(called > 0, `前提: ${name}之funLog須被呼叫`)
+                let base = fakeChart()
+                f(base, { [key]: v0() })
+                assert.deepEqual(enc(c.rec), enc(base.rec), `${name} ${key}`)
+
+                //回呼清空內容者亦同, 不因此視為無效
+                let obj2 = v0()
+                let c2 = fakeChart()
+                getOptReader.resetWarned()
+                f(c2, {
+                    [key]: obj2,
+                    [bad]: -1,
+                    debug: true,
+                    funLog() {
+                        delete obj2.color
+                        delete obj2.opacity
+                    },
+                })
+                assert.deepEqual(enc(c2.rec), enc(base.rec), `${name} ${key} 清空`)
+
+                let frozen = Object.freeze(v0())
+                let c3 = fakeChart()
+                f(c3, { [key]: frozen })
+                assert.deepEqual(enc(c3.rec), enc(base.rec), `${name} ${key} 凍結者照用`)
+            }
+        }
+    })
+
+    it('style、attr之各鍵只讀一次, 只取自有可列舉鍵(含Symbol鍵); 讀取拋錯者原樣拋出同一錯誤, 已畫出之元素與未含該鍵時相同', function() {
+        let sy = Symbol('k')
+        for (let [name, f] of TEXTS) {
+            for (let key of ['style', 'attr']) {
+                let n = 0
+                let obj = Object.create({ inherited: 1 })
+                Object.defineProperty(obj, 'hidden', { value: 1, enumerable: false })
+                Object.defineProperty(obj, 'color', {
+                    enumerable: true,
+                    get() {
+                        n++
+                        return n === 1 ? 'red' : 'blue'
+                    },
+                })
+                obj[sy] = 7
+                let c = fakeChart()
+                f(c, { [key]: obj })
+                assert.equal(n, 1, `${name} ${key}: 讀取次數`)
+                let got = c.rec.filter((r) => r.kind === 'text' && r.op === (key === 'style' ? 'css' : 'attr'))[0].args[0]
+                assert.equal(got.color, 'red', name)
+                assert.equal(got[sy], 7, name)
+                assert.ok(!('hidden' in got) && !('inherited' in got), name)
+
+                let e = new Error('boom')
+                let c2 = fakeChart()
+                assert.throws(() => f(c2, {
+                    [key]: {
+                        color: 'red',
+                        get bad() {
+                            throw e
+                        },
+                    },
+                }), (err) => err === e, name)
+                let base = fakeChart()
+                f(base, {})
+                assert.deepEqual(enc(c2.rec), enc(base.rec).slice(0, c2.rec.length), name)
+                assert.ok(!c2.rec.some((r) => r.kind === 'g' || r.kind === 'text'), `${name}: 不留文字群組`)
+                assert.equal(c2.rec.length > 0, name !== 'addTextByChart', `${name}: 矩形、線與圓之繪製不變`)
+            }
+        }
     })
 
 })

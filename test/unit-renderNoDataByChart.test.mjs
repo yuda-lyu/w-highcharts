@@ -416,6 +416,38 @@ describe('unit-renderNoDataByChart', function() {
             assert.deepStrictEqual(kinds(), ONE)
         })
 
+        //spec(帳本R18): 每個元素只銷毀一次, 含繪製途中拋錯而由addTextByChart自行移除之群組
+        it('繪製途中拋錯者, 其後再次呼叫與remove對每個元素各只銷毀一次', function() {
+            let boom = () => {
+                throw new Error('failed')
+            }
+            for (let [name, mod, first] of [
+                ['文字', (ren) => {
+                    ren.text = boom
+                }, ['add rect', 'add g', 'destroy g']],
+                ['群組之加入', (ren) => {
+                    ren.g = () => ({ add: boom, destroy: () => ren.ops.push('destroy g') })
+                }, ['add rect', 'destroy g']],
+                ['群組之建立', (ren) => {
+                    ren.g = boom
+                }, ['add rect']],
+            ]) {
+                let { chart, ops, kinds } = mkLive()
+                let ren = chart.renderer
+                ren.ops = ops
+                mod(ren)
+                assert.throws(() => renderNoDataByChart(chart), { message: 'failed' }, name)
+                assert.deepStrictEqual(ops, first, name)
+                delete ren.text
+                delete ren.g
+                let r = renderNoDataByChart(chart)
+                assert.deepStrictEqual(ops, [...first, 'destroy rect', ...ADD], name)
+                r.remove()
+                assert.deepStrictEqual(ops, [...first, 'destroy rect', ...ADD, ...DEL], name)
+                assert.deepStrictEqual(kinds(), [], name)
+            }
+        })
+
         it('chart.renderer於一次呼叫中只讀一次; 繪圖區與renderer皆無效時先報繪圖區', function() {
             let { chart, kinds } = mkLive()
             let ren = chart.renderer
