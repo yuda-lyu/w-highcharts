@@ -1,6 +1,7 @@
+import arrLength from 'wsemi/src/arrLength.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import { readPoint, readSize, chkFinite, isArr, lenOf, at, restText } from './_readPair.mjs'
+import { readPoint, readSize, chkFinite, isArr, at, restText } from './_readPair.mjs'
 import { chkRenderer } from './_plotArea.mjs'
 import addLineByChart from './addLineByChart.mjs'
 import addCircleByChart from './addCircleByChart.mjs'
@@ -33,7 +34,7 @@ function addIndicatorTextByChart(chart, ps, rectShift, rectSize, text, opt = {})
     let c = { renderer: chkRenderer(chart) }
 
     //ps, 指向處(1或2點); 點數僅讀一次
-    let np = isArr(ps) ? lenOf(ps) : -1
+    let np = isArr(ps) ? arrLength(ps) : null
     if (np !== 1 && np !== 2) {
         throw new Error('invalid ps: must be an array of 1 or 2 points')
     }

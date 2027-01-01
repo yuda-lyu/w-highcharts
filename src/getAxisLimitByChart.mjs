@@ -1,13 +1,14 @@
+import arrLength from 'wsemi/src/arrLength.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
-import { isArr, at, lenOf, toNum } from './_readPair.mjs'
+import { isArr, at, toNum } from './_readPair.mjs'
 import { readProp } from './_plotArea.mjs'
 
 
 //getAxes, 取圖之軸陣列與軸數(長度只讀一次, 不因讀取回不同值而前後不一致), 須為非空陣列, 否則拋固定詞彙之錯誤
 function getAxes(chart, key) {
     let axes = (typeof chart === 'object' && chart !== null) ? readProp(chart, key) : undefined
-    let n = isArr(axes) ? lenOf(axes) : -1
-    if (n <= 0) {
+    let n = isArr(axes) ? arrLength(axes) : null
+    if (n === null || n === 0) {
         throw new Error(`invalid chart.${key}: must be a non-empty array`)
     }
     return { axes, n }

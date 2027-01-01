@@ -6,7 +6,7 @@
 
 - `opt.cvLim` 為函數時,以圖之軸範圍呼叫之並採其回傳值;非函數者略過(沿用圖之軸範圍).
 - **回傳值須為物件且含四個有限數字**(`xLimMin`、`xLimMax`、`yLimMin`、`yLimMax`;數字字串可),否則拋固定詞彙之錯.`cvLim` 自身拋出之錯原樣向外拋.async、async generator、generator 函數之回傳(Promise 或迭代器)不是此形物件而被擋下(固定詞彙);已撤銷之函數 Proxy 被呼叫時拋 `TypeError`(不再靜默略過;原待裁示之兩者皆已定案並有測試釘住).
-- **`cvLim` 回傳 Promise 者**:拋固定詞彙之錯,且其後之拒絕不得成為未處理之拒絕(Node 預設會結束行程)(晚於 1.0.97).以原生 `Promise.prototype.then` 為其掛上處理(`markHandled`);非原生 Promise 之物件不呼叫其自有之 `then`.已知限制:Promise 之 `Symbol.species`(或 `constructor`)不是建構子者,`then` 於掛上處理前即拋錯,其拒絕仍為未處理;這種 Promise 以 `await` 使用亦同樣失敗,沒有方法可替它掛上處理,不修.
+- **`cvLim` 回傳 Promise 者**:拋固定詞彙之錯,且其後之拒絕不得成為未處理之拒絕(Node 預設會結束行程)(晚於 1.0.97).以 wsemi 之 `pm2resolve(() => r)()` 接住其拒絕而不等待,不自寫(晚於 1.0.99;原自寫之 `markHandled` 已移除);一般之 thenable 不呼叫其 `then`.已知限制(其拒絕仍為未處理):①Promise 之 `Symbol.species`(或 `constructor`)不是建構子者,`then` 於掛上處理前即拋錯;這種 Promise 以 `await` 使用亦同樣失敗,沒有方法可替它掛上處理.②改過 `Symbol.toStringTag` 或自設 `then` 之 Promise(晚於 1.0.99):`pm2resolve` 以標籤認定 Promise 並呼叫其 `then`.一般之 async 函數不會產生此二類,`cvLim` 本即須為同步函數,不修.盤點:`Grep "pm2resolve\(" src` 命中 1 處,`Grep "\.then\b" src`、`Grep "\.catch\(" src` 皆為 0(`unit-srcScan` 釘住).
 - **同步呼叫使用端函數之站點全集**:`src/` 直接呼叫者只有 `cvLim` 一處(`Grep "cvLim\\(" src/*.mjs` 之程式碼行);`opt.funLog` 由 wsemi 之 `getOptReader` 呼叫並處理其拒絕.新增此類回呼者須同樣處理.
 - 站點:`src/getConvertLocByChart.mjs`;`add*ByChart` 之經此換算者隨之.`renderNoDataByChart` 不再經此換算(R8).
 - 測試:`test/unit-getConvertLocByChart.test.mjs`.

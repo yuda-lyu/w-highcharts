@@ -169,6 +169,19 @@ chart.series[0].setData([[0, 1], [1, 3]]) //移除提示框
 - `attr['text-anchor']`、`attr.zIndex` 優先於 `textAlign`、`zIndex`;文字所在群組之層級仍為 `zIndex`.
 
 ## Breaking changes
+### 晚於 1.0.99 之版本
+以一般陣列、型別陣列與一般函數給定者,其回傳值與繪圖結果不變.下表只涉及改寫過 `length` 之陣列(如 `Proxy`)與非同步之 `opt.cvLim`.
+
+| 項目 | 改前 | 改後 | 使用端該怎麼改 |
+| --- | --- | --- | --- |
+| `Proxy` 所報之 `length` 少於陣列實際之長度:點列、`ps`、`cvp` 之點陣列、`ltseries`、圖之軸陣列 | 只處理到所報之長度,其後之元素被略過而不拋錯 | 拋參數無效之錯(如 `invalid ps: must be an array`),不畫任何元素 | 使 `Proxy` 照實回報長度,或改給一般陣列 |
+| 同上:`getSeriesLimit` 之 `data` 與其元素 | 同上 | 該數列或該元素不參與 | 同上 |
+| 同上:`listL`、`listS` | 同上 | 視為無效而用預設 | 同上 |
+| 同上:`cvp` 之單點(第一個元素為數字者) | 所報為 0 者回傳 `[]` | 照前兩個元素換算 | 不必改 |
+| `Proxy` 所報之 `length` 為 2 之 32 次方以上 | 逐一讀取至所報之長度,或拋原生 `RangeError` | 依上列各項視為無效 | 不必改 |
+| 型別陣列之物件上另設 `length` 屬性 | 以所設者為準 | 以實際之長度為準 | 不必改 |
+| `getConvertLocByChart` 之 `opt.cvLim` 回傳改過 `Symbol.toStringTag` 或自設 `then` 之 Promise,且其後拒絕 | 只拋出固定詞彙之錯誤 | 拋出同一錯誤,另留下未處理之拒絕(Node 預設會結束行程);一般之 async 函數與 Promise 不受影響 | `cvLim` 須為同步函數 |
+
 ### 晚於 1.0.98 之版本
 未列於下表之有效輸入,其回傳值與繪圖結果不變(`cvp` 於一般線性軸之結果與改前相差在 1e-9 像素以內,為浮點運算次序所致).
 

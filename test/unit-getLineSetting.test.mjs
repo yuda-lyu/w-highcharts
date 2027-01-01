@@ -117,14 +117,16 @@ describe('unit-getLineSetting', function() {
         }
     })
 
-    it('listL、listS無效(空陣列、含無效元素、讀取元素拋錯、非陣列)時線色與填滿色皆用預設, 且各警告一則', function() {
+    it('listL、listS無效(空陣列、含無效元素、讀取元素拋錯、非陣列、長度非陣列長度或小於實際長度)時線色與填滿色皆用預設, 且各警告一則', function() {
         let boom = Object.defineProperty([0.5], '0', {
             get() {
                 throw new Error('boom')
             },
         })
+        let withLen = (len) => new Proxy([0.55, 0.65], { get: (t, k, r) => (k === 'length' ? len : Reflect.get(t, k, r)) })
         for (let key of ['listL', 'listS']) {
-            for (let v of [[], ['x'], [0.5, 2], boom, 'abc', { 0: 0.5, length: 1 }]) {
+            assert.notDeepEqual(getLineSetting(1, { [key]: withLen(2) }), getLineSetting(1), `鑑別前提: 照實回報者採用 ${key}`)
+            for (let v of [[], ['x'], [0.5, 2], boom, 'abc', { 0: 0.5, length: 1 }, withLen(0), withLen(1), withLen(NaN), withLen('2')]) {
                 let msgs = []
                 getOptReader.resetWarned()
                 let ls = getLineSetting(1, { [key]: v, debug: true, funLog: (msg) => msgs.push(msg) })

@@ -1,3 +1,4 @@
+import arrLength from 'wsemi/src/arrLength.mjs'
 import chkValue from 'wsemi/src/chkValue.mjs'
 import iseobj from 'wsemi/src/iseobj.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
@@ -60,16 +61,7 @@ function at(a, k) {
 }
 
 
-//lenOf, 取陣列(或型別陣列)之長度快照(讀取拋錯或非非負整數者回傳-1), 呼叫端只讀一次, 不重複讀取length(防Proxy等每次讀取回不同值)
-function lenOf(a) {
-    try {
-        let n = a.length
-        return (Number.isSafeInteger(n) && n >= 0) ? n : -1
-    }
-    catch (err) {
-        return -1
-    }
-}
+//陣列之長度一律以wsemi arrLength讀取: 呼叫端只讀一次, 不重複讀取length(防Proxy等每次讀取回不同值); 取不得可用之長度者(讀取拋錯, 非陣列長度, 少於實際之長度)為null, 各站點以 === null 判定, 不以大小比較(null >= 0為真, null < 0為假)
 
 
 //toNum, 有限數字(含數字字串, 以chkValue之N2判定)轉為數值(-0轉為0), 否則回傳null
@@ -128,8 +120,8 @@ function restText(rd) {
 
 //readUnitList, 取非空且各元素皆為0~1有限數字(含數字字串)之陣列之副本(各元素轉為數值), 否則回傳null; 長度與各元素各只讀一次, 遇無效元素即停
 function readUnitList(v) {
-    let n = isArr(v) ? lenOf(v) : -1
-    if (n <= 0) {
+    let n = isArr(v) ? arrLength(v) : null
+    if (n === null || n === 0) {
         return null
     }
     let out = []
@@ -246,11 +238,8 @@ function readIndex(v, name) {
  * @returns {Array} 回傳數值座標陣列
  */
 function readPoints(ps, name) {
-    if (!isArr(ps)) {
-        fail(name, 'an array')
-    }
-    let n = lenOf(ps)
-    if (n < 0) {
+    let n = isArr(ps) ? arrLength(ps) : null
+    if (n === null) {
         fail(name, 'an array')
     }
     let out = []
@@ -276,4 +265,4 @@ function chkFinite(name, vs) {
 }
 
 
-export { readPoint, readSize, readNonNeg, readIndex, readPoints, chkFinite, isArr, isTyped, isArrLike, at, lenOf, toNum, readNum, readUnitList, copyOwn, restText }
+export { readPoint, readSize, readNonNeg, readIndex, readPoints, chkFinite, isArr, isArrLike, at, toNum, readNum, readUnitList, copyOwn, restText }

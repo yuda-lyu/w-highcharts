@@ -412,8 +412,26 @@ describe('unit-addByChart: 座標無效即拋錯且不畫到一半', function() 
         }
     })
 
-    it('點列與ps之長度讀得非負安全整數以外之值(-1、-0.5、1.5、NaN、無限大、超過安全整數、字串)者歸入固定詞彙之參數錯誤, 不略過(如當成空陣列)亦不逐元素讀入', function() {
-        for (let len of [-1, -0.5, 1.5, NaN, Infinity, 2 ** 53, '2']) {
+    //spec(帳本R5): 長度小於實際長度(Proxy少報)者歸入固定詞彙之參數錯誤, 不靜默少畫
+    it('點列與ps之長度小於實際長度者歸入固定詞彙之參數錯誤, 不畫出任何元素; 照實回報者照畫', function() {
+        let withLen = (target, len) => new Proxy(target, { get: (t, k, r) => (k === 'length' ? len : Reflect.get(t, k, r)) })
+        for (let len of [0, 1, 2]) {
+            for (let f of [addPolylineByChart, addPolygonByChart]) {
+                throwsNoDraw((c) => f(c, withLen([[0, 0], [1, 1], [2, 2]], len)), 'invalid ps: must be an array')
+            }
+            throwsNoDraw((c) => addIndicatorTextByChart(c, withLen([[1, 2], [3, 4], [5, 6]], len), [1, 1], [1, 1], 't'), 'invalid ps: must be an array of 1 or 2 points')
+        }
+        throwsNoDraw((c) => addIndicatorTextByChart(c, withLen([[1, 2], [3, 4]], 1), [1, 1], [1, 1], 't'), 'invalid ps: must be an array of 1 or 2 points')
+        let a = fakeChart()
+        let b = fakeChart()
+        addIndicatorTextByChart(a, withLen([[1, 2], [3, 4]], 2), [1, 1], [1, 1], 't')
+        addIndicatorTextByChart(b, [[1, 2], [3, 4]], [1, 1], [1, 1], 't')
+        assert.ok(a.rec.length > 0)
+        assert.strictEqual(a.rec.length, b.rec.length)
+    })
+
+    it('點列與ps之長度讀得陣列長度以外之值(-1、-0.5、1.5、NaN、無限大、2^32以上、字串)者歸入固定詞彙之參數錯誤, 不略過(如當成空陣列)亦不逐元素讀入', function() {
+        for (let len of [-1, -0.5, 1.5, NaN, Infinity, 2 ** 32, 2 ** 53, '2']) {
             let withLen = (target) => new Proxy(target, {
                 get(t, k, r) {
                     return k === 'length' ? len : Reflect.get(t, k, r)

@@ -373,8 +373,34 @@ describe('unit-getSeriesLimit', function() {
         assert.throws(() => getSeriesLimit(a), (err) => err.message === 'invalid ltseries[1]: must be an object')
     })
 
-    it('ltseries與data之長度讀得非負安全整數以外之值(-1、-0.5、1.5、NaN、無限大、超過安全整數、字串): ltseries歸入固定詞彙之錯誤(不當成空陣列), data為該數列不參與(不逐元素讀入)', function() {
-        for (let len of [-1, -0.5, 1.5, NaN, Infinity, 2 ** 53, '2']) {
+    //spec(帳本R5、R9): 長度小於實際長度(Proxy少報)者同長度無效, 不靜默只取前段
+    it('長度小於實際長度者: ltseries歸入固定詞彙之錯誤, data為該數列不參與, 點為該點不參與(x亦不推算)', function() {
+        let short = (target, len) => new Proxy(target, { get: (t, k, r) => (k === 'length' ? len : Reflect.get(t, k, r)) })
+        let full = { data: [[5, 50], [10, 100]] }
+        for (let len of [0, 1]) {
+            assert.throws(() => getSeriesLimit(short([full, { data: [1, 2] }], len)), (err) => err.message === 'invalid ltseries: must be an array', String(len))
+            assert.deepStrictEqual(getSeriesLimit([full, { data: short([[1, 2], [300, 400]], len) }]), lim(5, 10, 50, 100), `data ${len}`)
+            assert.deepStrictEqual(getSeriesLimit([{ data: [[2, 3], short([8, 9], len), [4, 5]] }]), lim(2, 4, 3, 5), `點 ${len}`)
+        }
+        //對照: 照實回報者參與
+        assert.deepStrictEqual(getSeriesLimit([full, { data: short([[1, 2], [300, 400]], 2) }]), lim(1, 300, 2, 400))
+    })
+
+    it('字串與{ length }等類陣列: ltseries不收, data為該數列不參與; 型別陣列以其實際長度計, 不受自訂之length屬性影響', function() {
+        let full = { data: [[5, 50], [10, 100]] }
+        for (let v of ['12', { length: 1, 0: full }, { length: 0 }]) {
+            assert.throws(() => getSeriesLimit(v), (err) => err.message === 'invalid ltseries: must be an array')
+        }
+        for (let v of ['789', { length: 2, 0: 700, 1: 800 }, new DataView(new ArrayBuffer(2)), new ArrayBuffer(2)]) {
+            assert.deepStrictEqual(getSeriesLimit([full, { data: v }]), lim(5, 10, 50, 100), Object.prototype.toString.call(v))
+        }
+        let own = (vs) => Object.defineProperty(Float64Array.from(vs), 'length', { value: 1 })
+        assert.deepStrictEqual(getSeriesLimit([{ data: own([7, 8, 9]) }]), lim(0, 2, 7, 9))
+        assert.deepStrictEqual(getSeriesLimit([{ data: [own([30, 40])] }]), lim(30, 30, 40, 40))
+    })
+
+    it('ltseries與data之長度讀得陣列長度以外之值(-1、-0.5、1.5、NaN、無限大、2^32以上、字串): ltseries歸入固定詞彙之錯誤(不當成空陣列), data為該數列不參與(不逐元素讀入)', function() {
+        for (let len of [-1, -0.5, 1.5, NaN, Infinity, 2 ** 32, 2 ** 53, '2']) {
             let withLen = (target) => new Proxy(target, {
                 get(t, k, r) {
                     return k === 'length' ? len : Reflect.get(t, k, r)
@@ -423,8 +449,8 @@ describe('unit-getSeriesLimit', function() {
         assert.deepStrictEqual(getSeriesLimit([{ data: dFirst }]), lim(1, 2, 2, 3))
         //點之長度讀取拋錯: 該點不參與(x亦不推算), 不當成缺值
         assert.deepStrictEqual(getSeriesLimit([{ data: [[2, 3], throwLen([8, 9]), [4, 5]] }]), lim(2, 4, 3, 5))
-        //點之長度讀得非負安全整數以外之值(-1、1.5、NaN、無限大、超過安全整數、字串): 同讀取拋錯, 該點不參與(x亦不推算, 其值不計)
-        for (let len of [-1, 1.5, NaN, Infinity, 2 ** 53, '2']) {
+        //點之長度讀得陣列長度以外之值(-1、1.5、NaN、無限大、2^32以上、字串): 同讀取拋錯, 該點不參與(x亦不推算, 其值不計)
+        for (let len of [-1, 1.5, NaN, Infinity, 2 ** 32, 2 ** 53, '2']) {
             let badLen = new Proxy([8, 9], {
                 get(t, k, r) {
                     return k === 'length' ? len : Reflect.get(t, k, r)

@@ -1,8 +1,9 @@
+import arrLength from 'wsemi/src/arrLength.mjs'
 import arrMax from 'wsemi/src/arrMax.mjs'
 import arrMin from 'wsemi/src/arrMin.mjs'
 import isenum from 'wsemi/src/isenum.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
-import { isArr, isTyped, lenOf, at } from './_readPair.mjs'
+import { isArr, isArrLike, at } from './_readPair.mjs'
 
 
 //safe, 執行f, 讀取拋錯(已撤銷之Proxy、getter拋錯)者回傳def
@@ -55,11 +56,8 @@ function limOf(vs) {
 function getSeriesLimit(ltseries) {
 
     //check
-    if (!isArr(ltseries)) {
-        throw new Error('invalid ltseries: must be an array')
-    }
-    let ns = lenOf(ltseries)
-    if (ns < 0) {
+    let ns = isArr(ltseries) ? arrLength(ltseries) : null
+    if (ns === null) {
         throw new Error('invalid ltseries: must be an array')
     }
 
@@ -80,9 +78,10 @@ function getSeriesLimit(ltseries) {
     //各數列
     for (let serie of list) {
 
-        //data
+        //data, 長度只讀一次; 非陣列與型別陣列, 或取不得可用之長度者, 該數列不參與
         let data = safe(() => serie.data, undefined)
-        if (!isArr(data) && !isTyped(data)) {
+        let n = arrLength(data)
+        if (n === null) {
             continue
         }
 
@@ -97,8 +96,7 @@ function getSeriesLimit(ltseries) {
         let relative = !!safe(() => serie.relativeXValue, false)
         let nx = 0
 
-        //各元素, 長度只讀一次, 長度無效或元素讀取拋錯者不參與
-        let n = lenOf(data)
+        //各元素, 讀取拋錯者不參與
         for (let i = 0; i < n; i++) {
             let v
             try {
@@ -121,12 +119,9 @@ function getSeriesLimit(ltseries) {
             }
             else if (typeof v === 'object') {
                 let ok = safe(() => {
-                    if (isArr(v) || isTyped(v)) {
+                    let m = arrLength(v)
+                    if (m !== null) {
                         //陣列(含型別陣列)元素依Highcharts之點寫法: [y]為單值(x推算), [name, y]首值為非數字字串者為名稱(x推算), 其餘[x, y]
-                        let m = lenOf(v)
-                        if (m < 0) {
-                            return false
-                        }
                         let v0 = m > 0 ? v[0] : undefined
                         if (m <= 1) {
                             yv = v0
@@ -138,6 +133,9 @@ function getSeriesLimit(ltseries) {
                             xv = v0
                             yv = v[1]
                         }
+                    }
+                    else if (isArrLike(v)) {
+                        return false //陣列而取不得可用之長度者不參與
                     }
                     else {
                         xv = v.x

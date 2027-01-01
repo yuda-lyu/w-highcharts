@@ -28,3 +28,5 @@
 | 2026-12-31 | 處置 | 承接 #19 | 已查:自有套件中沒有呼叫 `cvp`、`cvLim` 者,不須調整 | 全部自有套件之 `src` 搜尋 |
 | 2026-12-31 | 處置 | 承接 #20 | 不另補:該參考檔 §4 第 1 點已載「只複製 `src`、`test` 等至自己之暫存夾」,第 3 點已載逐一核對紅案 | role-coder-for-test `references/pre-red-baseline.md` §4 |
 | 2026-12-31 | 處置 | 承接 #21 | 已改:推算之 x 以之前未給 x 之元素個數為準,同 Highcharts | R9;`test/unit-getSeriesLimit.test.mjs`〈混用給定x與未給x之元素時…〉 |
+| 2027-01-01 | 自有套件 | wsemi | #22 `pm2resolve` 之說明寫[該值若為 Promise,其後失敗不會成為未處理之 rejection],而自設 `Symbol.toStringTag` 之原生 Promise(判為非 Promise)與自設 `then` 而不轉交者,其拒絕仍成為未處理.建議於說明載明此二者除外;或於收下值時另以 `Promise.prototype.then.call(v, undefined, () => {})` 掛上處理者(非 Promise 者拋錯即略過,不執行其 `then`) | wsemi 1.9.136,21 種回傳值於子行程實測,改用前後只此 2 種不同;本套件 R4 |
+| 2027-01-02 | 處置 | 承接 #22 | 不採納:自設 `Symbol.toStringTag` 或自設 `then` 之 Promise 屬刻意改寫之物件,共用函數不另處理,說明亦不逐一列出;`getSeriesLimit` 逐點檢測之耗時(100 萬點約多 0.05～0.09 秒)接受 | 主控裁定 |

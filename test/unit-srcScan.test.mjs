@@ -99,6 +99,30 @@ describe('unit-srcScan: console站點(守門測試)', function() {
             assert.deepStrictEqual(got, ALLOWED, `出現未允許之console站點:\n${detail.join('\n')}`)
         })
 
+        //spec(帳本R4、R5): 陣列之長度一律以wsemi arrLength讀取, cvLim回傳之Promise以wsemi pm2resolve接住, 皆不自寫
+        it('陣列長度之讀取與Promise拒絕之處理用wsemi, 不自寫: 各檔之站點數釘住', function() {
+            let count = (re) => {
+                let got = {}
+                for (let f of files) {
+                    let n = (stripComments(fs.readFileSync(path.join(dir, f), 'utf8')).match(re) || []).length
+                    if (n > 0) {
+                        got[f] = n
+                    }
+                }
+                return got
+            }
+            assert.deepStrictEqual(count(/\barrLength\(/g), {
+                '_readPair.mjs': 2,
+                'addIndicatorTextByChart.mjs': 1,
+                'getAxisLimitByChart.mjs': 1,
+                'getConvertLocByChart.mjs': 1,
+                'getSeriesLimit.mjs': 3,
+            })
+            assert.deepStrictEqual(count(/\bpm2resolve\(/g), { 'getConvertLocByChart.mjs': 1 })
+            assert.deepStrictEqual(count(/\b(lenOf|markHandled)\b/g), {})
+            assert.deepStrictEqual(count(/\.then\b|\.catch\(/g), {})
+        })
+
     })
 
 })

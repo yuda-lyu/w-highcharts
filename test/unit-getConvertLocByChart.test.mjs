@@ -703,8 +703,8 @@ describe('unit-getAxisLimitByChart', function() {
         }
     })
 
-    it('軸陣列與cvp點陣列之長度讀得非負安全整數以外之值(-1、-0.5、1.5、NaN、無限大、超過安全整數、字串)者歸入固定詞彙之錯誤, 不當成空陣列亦不逐元素讀入', function() {
-        for (let len of [-1, -0.5, 1.5, NaN, Infinity, 2 ** 53, '1']) {
+    it('軸陣列與cvp點陣列之長度讀得陣列長度以外之值(-1、-0.5、1.5、NaN、無限大、2^32以上、字串)者歸入固定詞彙之錯誤, 不當成空陣列亦不逐元素讀入', function() {
+        for (let len of [-1, -0.5, 1.5, NaN, Infinity, 2 ** 32, 2 ** 53, '1']) {
             let withLen = (target) => new Proxy(target, {
                 get(t, k, r) {
                     return k === 'length' ? len : Reflect.get(t, k, r)
@@ -714,6 +714,26 @@ describe('unit-getAxisLimitByChart', function() {
             assert.throws(() => getAxisLimitByChart(mk({ yAxis: withLen([{ min: 1, max: 2 }]) })), (err) => err.message === 'invalid chart.yAxis: must be a non-empty array', `yAxis長度為${String(len)}`)
             assert.throws(() => getConvertLocByChart(mk()).cvp(withLen([[1, 1], [2, 2]])), (err) => err.message === 'invalid p: must be an array', `cvp點陣列長度為${String(len)}`)
         }
+    })
+
+    //spec(帳本R5): 長度小於實際長度(Proxy少報)者歸入固定詞彙之錯誤, 不靜默略去其後之軸或點
+    it('軸陣列與cvp點陣列之長度小於實際長度者歸入固定詞彙之錯誤; 單點不依長度取值而照常換算', function() {
+        let short = (target, len) => new Proxy(target, { get: (t, k, r) => (k === 'length' ? len : Reflect.get(t, k, r)) })
+        let axes = () => [{ min: 0, max: 10 }, { min: 0, max: 20 }]
+        for (let len of [0, 1]) {
+            assert.throws(() => getAxisLimitByChart(mk({ xAxis: short(axes(), len) })), (err) => err.message === 'invalid chart.xAxis: must be a non-empty array', `xAxis ${len}`)
+            assert.throws(() => getAxisLimitByChart(mk({ yAxis: short(axes(), len) })), (err) => err.message === 'invalid chart.yAxis: must be a non-empty array', `yAxis ${len}`)
+            assert.throws(() => getConvertLocByChart(mk()).cvp(short([[1, 1], [2, 2]], len)), (err) => err.message === 'invalid p: must be an array', `點陣列 ${len}`)
+            assert.deepStrictEqual(getConvertLocByChart(mk()).cvp(short([1.5, 1.5], len)), getConvertLocByChart(mk()).cvp([1.5, 1.5]), `單點 ${len}`)
+        }
+    })
+
+    it('cvp: 字串與{ length }等類陣列不收, 型別陣列之單點照常換算', function() {
+        let like = { length: 2, 0: [1, 1], 1: [2, 2] }
+        for (let p of ['12', like, { length: 0 }, null, undefined, new DataView(new ArrayBuffer(2))]) {
+            assert.throws(() => getConvertLocByChart(mk()).cvp(p), (err) => err.message === 'invalid p: must be an array', Object.prototype.toString.call(p))
+        }
+        assert.deepStrictEqual(getConvertLocByChart(mk()).cvp(Float64Array.of(1.5, 1.5)), getConvertLocByChart(mk()).cvp([1.5, 1.5]))
     })
 
     it('cvp: 點陣列之長度為0(即使索引0讀得陣列)者以長度為依據, 回傳空陣列而不拋錯', function() {
